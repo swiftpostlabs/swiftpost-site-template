@@ -1,0 +1,93 @@
+---
+title: Writing posts in MDX
+description: Front matter, Markdown, tables, callouts and components, with an example of each.
+date: 2026-12-16
+author: SwiftPost
+tags: [Guide, MDX]
+series: Getting started
+---
+
+A post is Markdown with a block of settings at the top, called front matter, between two `---` lines:
+
+```yaml
+---
+title: Writing posts in MDX          # required
+description: One or two sentences.   # required, shown in lists and search results
+date: 2026-12-16                     # required, YYYY-MM-DD
+author: SwiftPost                    # optional, the site's author by default
+tags: [Guide, MDX]                   # optional
+series: Getting started              # optional, links the posts of a series together
+image: /images/cover.jpg             # optional, a file in public/, the cover and share image
+imageAlt: A short description        # needed when there is an image
+slug: another-address                # optional, the address instead of the file name
+draft: true                          # optional, shown only while running yarn dev
+---
+```
+
+## Markdown
+
+Paragraphs, **bold**, _italics_, ~~strikethrough~~, `code`, [links](/about/) and lists work as usual.
+Web addresses become links on their own: https://nextjs.org.
+
+1. A numbered list
+2. with two items
+
+- [x] A task list, done
+- [ ] and still to do
+
+> A quotation stands out from the text.
+
+Footnotes keep asides out of the way.[^1]
+
+[^1]: Like this one, at the end of the post.
+
+## Tables
+
+| Feature      | Markdown | MDX |
+| ------------ | :------: | :-: |
+| Tables       |   yes    | yes |
+| Components   |    no    | yes |
+
+## Callouts
+
+A block between `:::` lines becomes a callout. The word after `:::` sets its kind (`note`, `tip`, `info`,
+`success`, `warning`, `caution` or `danger`), and an optional title goes in square brackets:
+
+```md
+:::warning[Before you publish]
+Check every link.
+:::
+```
+
+:::note
+A note, without a title.
+:::
+
+:::warning[Before you publish]
+Check every link.
+:::
+
+:::details[A section that opens on click]
+Useful for long examples or answers to questions.
+:::
+
+## Components
+
+MDX can use the components the site offers, written like HTML tags:
+
+<Callout type="success" title="Written as a component">
+  The same callout, from JSX.
+</Callout>
+
+<ButtonLink variant="contained" href="/contact/">Get in touch</ButtonLink>
+
+:::caution[Two characters to escape]
+In MDX, `{` and `<` start code and components. To write them as text, put a backslash before them: `\{`
+and `\<`.
+:::
+
+## Code
+
+```ts
+const greet = (name: string) => `Hello, ${name}!`;
+```

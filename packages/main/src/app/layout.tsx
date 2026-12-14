@@ -1,28 +1,45 @@
-import type { Metadata } from 'next';
-import './globals.css';
+import CssBaseline from '@mui/material/CssBaseline';
+import InitColorSchemeScript from '@mui/material/InitColorSchemeScript';
 import AppRouterCacheProvider from '@swiftpost/elysium/core/AppRouterCacheProvider';
 import ThemeProvider from '@swiftpost/elysium/core/ThemeProvider';
-import { theme, mainFont } from '@swiftpost/elysium/themes/gamut';
+import type { Metadata } from 'next';
 
+import CookieConsent from '@/components/CookieConsent';
+import { blogPage } from '@/content/pages';
+import { site } from '@/content/site';
+import { colorSchemeAttribute } from '@/styles/staticTheme';
+import { theme } from '@/styles/theme';
+
+// `metadataBase` is the site's origin; Next adds the base path to relative metadata addresses itself.
 export const metadata: Metadata = {
-  title: 'SwiftPost Template',
-  description: 'Batteries included website template',
+  metadataBase: new URL(new URL(site.url).origin),
+  title: { default: site.name, template: `%s · ${site.name}` },
+  description: site.description,
+  authors: [{ name: site.author.name }],
+  alternates: {
+    types: { 'application/rss+xml': blogPage.feedPath },
+  },
+  twitter: { card: 'summary_large_image' },
 };
 
 interface Props {
   children: React.ReactNode;
 }
 
-const RootLayout: React.FC<Props> = ({ children }) => {
-  return (
-    <html lang="en" className={mainFont.variable}>
-      <body>
-        <AppRouterCacheProvider>
-          <ThemeProvider theme={theme}>{children}</ThemeProvider>
-        </AppRouterCacheProvider>
-      </body>
-    </html>
-  );
-};
+const RootLayout: React.FC<Props> = ({ children }) => (
+  // The color-scheme script changes <html>'s class before React hydrates: React is told to expect it.
+  <html lang={site.language} suppressHydrationWarning>
+    <body>
+      <InitColorSchemeScript attribute={colorSchemeAttribute} />
+      <AppRouterCacheProvider>
+        <ThemeProvider theme={theme}>
+          <CssBaseline enableColorScheme />
+          {children}
+          {site.features.cookieConsent && <CookieConsent />}
+        </ThemeProvider>
+      </AppRouterCacheProvider>
+    </body>
+  </html>
+);
 
 export default RootLayout;

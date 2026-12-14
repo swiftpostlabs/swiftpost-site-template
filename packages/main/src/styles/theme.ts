@@ -1,1 +1,1 @@
-export { theme, mainFont } from '@swiftpost/elysium/themes/gamut';
+export { theme } from '@swiftpost/elysium/themes/gamut';

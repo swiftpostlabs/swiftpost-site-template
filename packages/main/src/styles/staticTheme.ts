@@ -1,3 +1,6 @@
-import { staticThemeOptions } from '@swiftpost/elysium/themes/gamut/static';
-
-export const staticTheme = staticThemeOptions;
+export {
+  colorSchemeAttribute,
+  containerMaxWidth,
+  darkSchemeClass,
+  staticThemeOptions as staticTheme,
+} from '@swiftpost/elysium/themes/gamut/static';

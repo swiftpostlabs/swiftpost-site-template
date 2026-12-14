@@ -11,12 +11,18 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@swiftpost/elysium": "*",
+    "@mdx-js/mdx": "3.1.1",
     "@mui/icons-material": "7.3.11",
-    "@mui/material": "7.3.11"
+    "@mui/material": "7.3.11",
+    "@swiftpost/elysium": "*",
+    "gray-matter": "4.0.3",
+    "remark-directive": "4.0.0",
+    "remark-gfm": "4.0.1"
   },
   "devDependencies": {
-    "@swiftpost/config": "*"
+    "@swiftpost/config": "*",
+    "@types/mdast": "4.0.4",
+    "@types/mdx": "^2.0.14"
   },
   "type": "module"
 }

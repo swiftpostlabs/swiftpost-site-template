@@ -1,36 +1,26 @@
 import Text from '@swiftpost/elysium/ui/base/Text';
 
-interface Props {
-  fontSize?: number;
-  nested?: boolean;
-}
+import { site } from '@/content/site';
 
-const Logo: React.FC<Props> = ({ fontSize, nested }) => (
-  <Text
-    variant={nested ? 'inherit' : 'h3'}
-    fontSize={fontSize}
-    {...(nested === true && { component: 'span' })}
-  >
-    <Text
-      variant={nested ? 'inherit' : 'h3'}
-      component="span"
-      fontWeight="bold"
-      color="primary.main"
-      fontSize={fontSize}
-    >
-      S
-    </Text>
-    wift
-    <Text
-      variant={nested ? 'inherit' : 'h3'}
-      component="span"
-      fontWeight="bold"
-      color="primary.main"
-      fontSize={fontSize}
-    >
-      P
-    </Text>
-    ost
+/**
+ * The site's name as a wordmark, with its capitals in the accent color. A site with a logo file replaces this
+ * with an image (see giordytech's mask pattern in the styling skill).
+ */
+const Logo: React.FC = () => (
+  <Text component="span" variant="h4" fontWeight={500}>
+    {(site.name.match(/\p{Lu}|\P{Lu}+/gu) ?? []).map((part, index) =>
+      /\p{Lu}/u.test(part) ?
+        <Text
+          key={index}
+          component="span"
+          variant="inherit"
+          fontWeight={700}
+          color="surface.link"
+        >
+          {part}
+        </Text>
+      : part,
+    )}
   </Text>
 );
 
