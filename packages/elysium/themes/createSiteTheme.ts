@@ -76,6 +76,7 @@ export const createSiteTheme = ({
         defaultProps: { disableElevation: true },
         // Outlined and text buttons show the accent as text: use the link color, which keeps 4.5:1 in both schemes.
         styleOverrides: {
+          ...staticOptions.components?.MuiButton?.styleOverrides,
           outlinedPrimary: {
             color: 'var(--mui-palette-surface-link)',
             borderColor: 'var(--mui-palette-surface-link)',

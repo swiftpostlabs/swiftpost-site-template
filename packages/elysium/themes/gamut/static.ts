@@ -1,5 +1,6 @@
 /**
- * Gamut's options that need no client code: spacing, breakpoints, layout width, the type scale. Server
+ * Gamut's options that need no client code, after the WordPress Neve theme's default full-site-editing demo
+ * (sizes, system font, square-ish buttons): spacing, breakpoints, layout width, the type scale. Server
  * components read layout values from here; `index.ts` builds the full theme from them.
  */
 const spacing = (factor: number) => `${0.5 * factor}rem`;
@@ -35,6 +36,12 @@ export const staticThemeOptions = {
     MuiUseMediaQuery: {
       defaultProps: {
         noSsr: true,
+      },
+    },
+    MuiButton: {
+      styleOverrides: {
+        root: { padding: '10px 20px', borderRadius: '3px' },
+        sizeLarge: { padding: '12px 24px' },
       },
     },
   },
