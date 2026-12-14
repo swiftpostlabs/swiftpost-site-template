@@ -38,18 +38,13 @@ irrelevant text makes retrieval worse rather than better. There was room for it:
 
 ## Regenerating
 
-**This repository cannot rebuild them.** Its `agentic-tools` dependency resolves
-to the legacy Node CLI, which has `skills` and `policy` but no `export`. The
-build runs from an `agentic-tools` Python checkout sitting beside this repo:
+Run from the repository root, with the `agentic-tools` CLI this repo installs:
 
 ```bash
-cd ../agentic-tools
-
-uv run python -m agentic_tools.main.cli export build --target gemini-gem \
-  --skills-root ../swiftpost-site-template/.agents/skills \
-  --config ../swiftpost-site-template/chat-assistants/gemini-gem/templates/site-template.config.json \
-  --instructions ../swiftpost-site-template/chat-assistants/gemini-gem/templates/site-template.template.md \
-  --out ../swiftpost-site-template/chat-assistants/gemini-gem/site-template
+yarn agentic-tools export build --target gemini-gem \
+  --config chat-assistants/gemini-gem/templates/site-template.config.json \
+  --instructions chat-assistants/gemini-gem/templates/site-template.template.md \
+  --out chat-assistants/gemini-gem/site-template
 
 # and again with -it on both the --instructions and --out paths
 ```

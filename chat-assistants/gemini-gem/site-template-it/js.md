@@ -5,61 +5,23 @@ Covers 8 topics: ref-sp-js-javascript, ref-sp-js-next, ref-sp-js-next-template, 
 
 # ref-sp-js-javascript
 
-_When this applies: Portable JavaScript guidance for scripts and browser code with JSDoc-based typing. Use when: writing plain JavaScript, adding JSDoc, or keeping JavaScript maintainable without TypeScript._
+_When this applies: Maintainable plain JavaScript with JSDoc typing: when to stay JS vs switch to TypeScript, .js vs .mjs, const-first literal maps, const-arrow helpers, CLI libraries, and ESLint by runtime. Use when writing or reviewing JavaScript._
 
 # JavaScript
 
-## Purpose
-
-Provide portable defaults for maintainable JavaScript when full TypeScript is not the right tool, especially for scripts and browser-side code that still benefit from structure and JSDoc.
-
-## When to use this skill
-
-- Writing plain JavaScript for scripts, browser code, or small tools.
-- Adding or improving JSDoc types.
-- Refactoring dynamic JavaScript into clearer, more explicit code.
-- Reviewing whether a JavaScript module should stay JS or move to TypeScript.
-
-## Scope Boundaries
-
-- Use this skill for portable JavaScript structure and JSDoc guidance.
-- Use `ref-sp-js-react` when the main question is about React component structure, hooks, or React-specific dependency choices, whether the file is JavaScript or TypeScript.
-- Use `ref-sp-js-next` when Next.js framework concerns dominate the design.
-- Use `ref-sp-js-typescript` when the main question is about strict type-system design rather than JSDoc-backed JavaScript.
-- Use `ref-sp-dev-coding-patterns` for language-agnostic naming, comments, CLI ergonomics, and testing defaults.
-- Use `ref-sp-dev-projects-architecture` for portable feature-boundary or shared-utility decisions.
-- Use `ref-sp-js-userscript` or `ref-sp-js-web-standalone-template` when the JavaScript lives inside a userscript or standalone browser app and those constraints dominate the design.
+For code that stays JavaScript. Strict type design is `ref-sp-js-typescript`; React and Next.js
+are `ref-sp-js-react` and `ref-sp-js-next`; userscripts and standalone browser apps are
+`ref-sp-js-userscript` and `ref-sp-js-web-standalone-template`; language-neutral defaults are
+`ref-sp-dev-coding-patterns`, and feature boundaries `ref-sp-dev-projects-architecture`.
 
 ## Defaults
 
-- Prefer modern ESM syntax.
-- Prefer TypeScript for modern Node and Deno code when the runtime can execute `.ts` or `.mts` directly and the files are not shipped as package runtime from `node_modules`.
-- Modern Node can execute TypeScript directly through built-in type stripping, so do not choose JavaScript merely to avoid `tsc`, `ts-node`, or a build runner.
-- For no-build npm packages or Git-installed CLIs that execute from `node_modules`, use `.mjs` JavaScript with JSDoc and active `checkJs` type checking instead of shipping `.ts` or `.mts` runtime files.
-- Use plain JavaScript intentionally for browser-delivered code, JSDoc-first modules, or repos that have already chosen JS as the local default.
-- When code intentionally stays JavaScript, prefer `.js` for most modules and `.mjs` for executable ESM scripts or entrypoints where the runtime boundary should be unambiguous.
-- Prefer JSDoc on exported helpers, shared objects, and non-obvious callbacks.
-- Prefer `/** @type {const} */` on fixed literal maps and tuples when the exact keys or values matter; do not widen them to broad `Record<string, ...>` or `string[]` annotations just to make indexing easier.
-- Prefer const-backed source-of-truth objects for closed sets of labels, states, or variants, and derive key or value unions from those literals in JSDoc-aware tooling instead of maintaining a parallel hand-written union.
-- Prefer named constants and helpers over repeated inline logic.
-- Prefer `const` arrow functions for JavaScript helpers, callbacks, and script-local functions.
-- Prefer inferred return types for local helpers when JSDoc-aware tooling can infer them cleanly; write `@returns` only when the return value is part of an API contract, exported callback contract, or otherwise ambiguous.
-- Prefer explicit input validation at I/O boundaries.
-- Prefer simple data flow over mutation-heavy code.
-- Prefer Yarn for dependency management and script execution in Node-based JavaScript projects unless the repo is intentionally Deno-owned.
+- Modern ESM. Simple data flow over mutation-heavy code; named constants and helpers over repeated
+  inline logic; explicit input validation at I/O boundaries.
+- Yarn for installs and scripts in Node-based projects, unless the repo is Deno-owned.
+- JSDoc on exported helpers, shared objects, and non-obvious callbacks.
 
-## Task Framing
-
-| Command or action | What | Why | When | Expected outcome |
-| --- | --- | --- | --- | --- |
-| Add JSDoc where it earns its keep | Document exported shapes, callbacks, and shared objects without turning the file into comment soup. | JavaScript stays maintainable when the implicit contracts are surfaced selectively. | When editor help or object shapes are getting hard to follow. | The file is still plain JavaScript, but the important contracts are explicit. |
-| Split browser or script responsibilities | Separate DOM access, state changes, parsing, and I/O into named helpers or modules. | JavaScript gets hard to debug quickly when everything is inline and anonymous. | When a script starts mixing too many concerns. | The code reads in layers instead of as one giant callback. |
-| Choose a package-level layout | Keep feature code under a package-owned `src/` tree when the repo is multi-package or monorepo-style. | Package ownership is easy to lose when scripts, shared code, and app code sit at the same level. | When introducing a reusable JS package or tool in a monorepo. | The package has a clear root and feature slices stay local to it. |
-| Split linting by runtime surface | Give scripts, browser modules, and userscripts their own ESLint file globs and language options. | One lint config rarely fits Node scripts, browser code, and userscript globals equally well. | When a repo mixes plain JS, `.mjs`, and userscript files. | The lint config matches the runtime instead of forcing false positives or broad exceptions. |
-
-## Core Rules
-
-### JSDoc and typing
+## JSDoc and typing
 
 - Before choosing JSDoc-backed JavaScript for Node scripts, check whether the repo can use direct TypeScript execution in its supported Node version.
 - Use `/** @import { SomeType } from './somewhere.js' */` for imported types instead of duplicating them with local `@typedef` blocks.
@@ -87,7 +49,7 @@ export const statValueLabels = /** @type {const} */ ({
 /** @typedef {typeof statValueLabels[keyof typeof statValueLabels]} StatValueLabel */
 ```
 
-### Structure
+## Structure
 
 - Break repeated or mentally heavy logic into named helpers.
 - Use `const name = (...) => { ... }` as the default function shape for helpers, callbacks, and script-local functions.
@@ -96,25 +58,31 @@ export const statValueLabels = /** @type {const} */ ({
 - Avoid giant anonymous functions when a named local helper would clarify intent.
 - Keep the module top level side-effect-free: importing should bind names, not open connections, read the environment, or build stateful clients. Export a factory and let the caller construct, so import order stays irrelevant. Wiring at an application entry point is the intended exception; see `ref-sp-dev-coding-patterns`.
 
-### Scripts
+## Scripts
 
 - Use consistent flag names and help text when a JS file acts like a CLI.
 - Keep script inputs explicit rather than reaching into ambient globals unless the platform requires it.
 - Validate file, network, or user-provided input before acting on it.
 
-### Library recommendations
+## Library recommendations
 
-- Prefer `citty` for Node-facing JavaScript CLIs that need argument parsing, subcommands, help text, and a maintainable command surface.
-- Prefer `consola` for Node-facing JavaScript CLI logging so success, warning, and error output stay consistent without hand-rolled terminal formatting.
+- For a CLI with subcommands, use `commander` for arguments and `consola` for diagnostics, configured as in `./references/cli-setup.md`. Their defaults are not enough: read it before adding either.
+- For a single-command script, `parseArgs` from `node:util` with `strict: true` is enough and adds no dependency. It reads `-to` as `-t o`, so refuse attached values as that reference shows.
+- Command results go to stdout and everything else to stderr. Never print results through a logger.
 - Prefer Jest for Node-facing JavaScript or TypeScript package tests when one runner should cover colocated `*.test.js` and `*.test.ts` files.
 - Keep CLI-specific dependencies narrow: if a local helper plus native APIs are enough, do not add a framework just because it is popular.
 
-### File extensions and linting
+## File extensions and linting
+
+For the `web-pages` flat ESLint template covering scripts, browser modules, and userscript slices, see the "Config templates" section below.
 
 - If modern Node or Deno can run the file directly, reconsider whether it should be TypeScript before defaulting to `.js`.
-- Use JavaScript for Node CLIs shipped from `node_modules` without a build only because Node refuses type stripping under `node_modules`, not because Node generally needs `tsc` or `ts-node` to execute TypeScript.
+- For no-build npm packages or Git-installed CLIs that run from `node_modules`, ship `.mjs` with
+  JSDoc and `checkJs` type checking enabled: Node refuses type stripping under `node_modules`. That
+  is the reason to use JavaScript there, not a belief that Node needs `tsc` or `ts-node`.
 - Use `.mjs` for explicit ESM entrypoints and runnable script shims when a file intentionally stays JavaScript and the extension clarifies runtime intent.
-- Keep ordinary feature modules on `.js` only when the surrounding repo or delivery target actually wants JavaScript.
+- Keep ordinary feature modules on `.js` only when the repo or delivery target actually wants
+  JavaScript: browser-delivered code, JSDoc-first modules, or a repo that chose JS deliberately.
 - When a repo mixes browser modules, repo scripts, and userscripts, split the ESLint flat config by file globs rather than diluting one config with many exceptions.
 
 ## Example Layouts
@@ -149,24 +117,16 @@ src/features/example-data-transform/
   normalize-results.mjs
 ```
 
-## Validation
+## Before finishing
 
-- Exported helpers and shared objects have useful JSDoc where needed.
-- Repeated or complex logic has been named and isolated.
-- Fixed literal maps stay const-typed and do not duplicate the same closed set in a separate hand-written union unless the toolchain truly requires it.
-- Browser code keeps responsibilities readable.
-- Module imports stay side-effect-free; work is deferred to factories or explicit initialization rather than running at import time.
-- Script inputs and outputs are explicit and predictable.
-- Functions follow the local const-arrow default unless a declaration-specific behavior is intentionally needed.
-- Node and Deno files are still on JavaScript only when that choice is deliberate rather than inertia.
-- Node-based package installs and CLI invocations stay on Yarn unless the repo is intentionally Deno-owned.
+- Run the quick JavaScript and JSDoc review pass in `./references/checklist.md`.
+- A Node or Deno file is JavaScript by deliberate choice, not inertia.
 
-## References
+## Sources
 
 - MDN JavaScript Guide: <https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide>
 - MDN JavaScript Modules: <https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Modules>
 - TypeScript JSDoc Reference: <https://www.typescriptlang.org/docs/handbook/jsdoc-supported-types.html>
-- Review `./evals/evals.json` when validating output quality for JS structure, JSDoc, or mixed-runtime config guidance.
 
 ## Checklist
 
@@ -182,6 +142,179 @@ src/features/example-data-transform/
 - DOM queries, selectors, and injected identifiers are named rather than repeated inline.
 - External input is validated before business logic depends on it.
 - The code stays readable without importing TypeScript-only habits that do not fit plain JavaScript.
+
+## Cli setup
+
+## CLI Setup
+
+A strict, predictable setup for a Node CLI with subcommands, safe for people and for agents that
+parse its output. Verified 2026-11-02 with commander 15.0.0 and consola 3.4.2 on Node 24 and Bun
+1.4.3. For plain JavaScript, drop the type annotations.
+
+Contents: Output, Arguments, What commander already refuses, What commander still accepts, Why not
+the alternatives.
+
+### Output
+
+Command results go to stdout. Everything else, including errors and debug lines, goes to stderr, so
+`--debug` never corrupts output that is piped or parsed.
+
+```ts
+import { createConsola } from 'consola';
+
+export const createLogger = (debug: boolean) =>
+  createConsola({
+    fancy: false, // plain `[error] message` lines, the same in every environment
+    stdout: process.stderr, // consola sends info and debug to stdout by default
+    stderr: process.stderr,
+    level: debug ? 4 : 3, // explicit, so NODE_ENV, TEST, and CONSOLA_LEVEL cannot change it
+    throttle: 0, // never collapse repeated lines
+  });
+
+// Results never go through consola.
+process.stdout.write(`${result}\n`);
+```
+
+- Log `error.message`, not the `Error` object. The object prints a stack trace, which shows internal
+  paths and differs between runtimes. Keep the stack for `--debug`.
+- A multi-line message gets the `[error]` prefix on its first line only.
+
+### Arguments
+
+```ts
+import { Command, CommanderError, InvalidArgumentError } from 'commander';
+
+// Refuses `--to --dry-run`, which would otherwise take the flag as the destination.
+const value = (raw: string): string => {
+  if (raw.startsWith('-') && raw !== '-') {
+    throw new InvalidArgumentError('expected a value, got a flag.');
+  }
+  return raw;
+};
+
+const collect = (raw: string, previous: string[] = []): string[] => [
+  ...previous,
+  value(raw),
+];
+
+// Commander reads `-to` as `-t` with the value `o`. A letter that takes a value must end its group,
+// with the value as the next argument; `-fg` and `-gt out` stay valid.
+const refuseAttachedValues =
+  (argv: string[]) => (_program: Command, action: Command) => {
+    const options = [];
+    for (let command: Command | null = action; command; command = command.parent) {
+      options.push(...command.options);
+    }
+    const end = argv.indexOf('--');
+    for (const token of end === -1 ? argv : argv.slice(0, end)) {
+      if (!/^-[^-]./.test(token)) {
+        continue;
+      }
+      const letters = token.slice(1, -1);
+      const attached = options.find(
+        (option) =>
+          option.short !== undefined &&
+          letters.includes(option.short.slice(1)) &&
+          (option.required || option.optional),
+      );
+      if (attached !== undefined) {
+        action.error(
+          `error: '${token}': ${attached.short} takes a value, so pass it separately or use ${attached.long}=value.`,
+          { exitCode: 2, code: 'attachedValue' },
+        );
+      }
+    }
+  };
+
+const createProgram = (argv: string[]) => {
+  const program = new Command('my-tool')
+    .exitOverride() // throw instead of exiting, so the entry point sets the code
+    .enablePositionalOptions() // program options only before the subcommand
+    .hook('preAction', refuseAttachedValues(argv))
+    .option('--debug', 'show debug output');
+  program
+    .command('copy <name>')
+    .option('--to <path>', 'destination', value)
+    .option('--exclude <name>', 'skip this name, repeatable', collect)
+    .option('--dry-run', 'report without writing')
+    .action((name: string, options: unknown) => {
+      // Validate `options`, then call the feature.
+    });
+  return program;
+};
+
+/** 0 for success and help, 1 for a group without a command, 2 for a usage error; commander prints its own messages. */
+export const run = async (argv: string[]): Promise<number> => {
+  try {
+    await createProgram(argv).parseAsync(argv, { from: 'user' });
+    return 0;
+  } catch (error) {
+    if (error instanceof CommanderError) {
+      if (error.exitCode === 0) {
+        return 0;
+      }
+      // A group without a command prints its help and fails, which is not a malformed line.
+      return error.code === 'commander.help' ? 1 : 2;
+    }
+    throw error;
+  }
+};
+```
+
+- Create subcommands from `program.command(...)` after `.exitOverride()`, so they inherit it.
+- Pass `value` to every option that takes a value, and `collect` to repeatable ones. Commander does
+  neither by default: a required value takes the next token even if it starts with `-`, and a
+  repeated option keeps only the last value.
+- Leave `value` off an option that legitimately takes values starting with `-`, such as negative
+  numbers. It also refuses the `--to=--x` form. `-` alone stays allowed, for stdin or stdout.
+- Define every option as `-x, --full-name` or `--full-name`. Commander refuses `-to` as a definition
+  but accepts `--t`, so a one-letter long name is yours to avoid.
+- `refuseAttachedValues` keeps standard grouping (`-fg`, `-gt out`) and refuses only a value-taking
+  letter with something after it (`-to`, `-tout`, `-tg`). Attached values are legal in POSIX and
+  common in tools like `gcc -lm`, but here `-to` is far more likely a typo for `--to`. A negative
+  number needs `--count=-10` on an option without `value`, or `--` before a positional.
+- Treat `options` as `unknown` and validate it with zod, or use the `@commander-js/extra-typings`
+  companion package for inferred types. Plain commander types options loosely.
+- Handle an expected runtime failure inside the action: log it and set exit code 1.
+
+For a single-command script on `parseArgs`, pass `tokens: true` and refuse any token with
+`kind === 'option'`, `inlineValue === true`, and a `rawName` not starting with `--`. Its error for an
+unknown letter inside a group differs between runtimes (`-x` on Node, `x` on Bun); the failure itself
+does not.
+
+### What commander already refuses
+
+No configuration needed: unknown options (with a spelling suggestion), including `-help` and `--h`,
+extra positionals, a missing required positional, an option with no value, `=value` on a boolean
+option, and `--no-x` unless `--no-x` is declared. `-h, --help` is built in.
+
+### What commander still accepts
+
+Checked on commander 15.0.0 on Node, 2026-11-04. Refuse these yourself if the CLI promises exit 2 for
+any usage error:
+
+- **Help beside a mistake.** `copy --bogus --help` and `copy extra --help` show help and exit 0,
+  because help is checked before unknown options and extra positionals. `preAction` hooks do not run
+  on help, so `refuseAttachedValues` misses `-to --help` too. Walk the levels before the real parse
+  with `command.parseOptions(tokens)`, on a separate program because it records option values. After
+  an unknown option, everything lands in `unknown`, including the group and command names, so
+  `--help copy` has `copy` there and must stay valid.
+- **A command after `--`.** `-- copy x` runs `copy` rather than refusing it. In the same walk, parse
+  only the tokens before `--`, and refuse when a group level has a `--` and no command before it.
+- **A `help` subcommand on a group.** `.helpCommand(false)` on the root does not reach groups, so
+  `group help` still prints help. Call it on each group as well.
+
+### Why not the alternatives
+
+- **citty:** its parser hardcodes `strict: false`, so unknown options pass silently, a missing value
+  becomes an empty string, repeated options keep the last value, and `--no-x` applies to any option.
+  None of this can be configured.
+- **consola's default instance:** it chooses its style from CI and test detection, not from whether
+  output is a terminal, and it drops `log` and `info` lines when `NODE_ENV=test`, `TEST`, or a low
+  `CONSOLA_LEVEL` is set, while the command still exits 0.
+- **`debug`, pino, winston, signale:** `debug` covers only debug lines and is driven by an
+  environment variable; pino and winston are structured loggers for services; signale's last release
+  was in 2019.
 
 ## Config templates
 
@@ -210,82 +343,51 @@ Use this file when the task needs concrete linting or mixed-extension examples r
 
 # ref-sp-js-next
 
-_When this applies: Portable Next.js guidance for App Router structure, client and server boundaries, framework integrations, and Next-friendly library choices. Use when: creating or reviewing Next routes and layouts, deciding where 'use client' belongs, configuring Next.js, or choosing framework-specific integrations like next-intl._
+_When this applies: Next.js App Router apps: thin route files, Server Components by default with narrow 'use client', per-request clients, and official integrations such as MUI and next-intl. Use when building or reviewing Next routes, layouts, rendering boundaries, or config._
 
 # Next.js
 
-## Purpose
-
-Provide portable defaults for maintainable Next.js apps, especially around App Router structure, client and server boundaries, and framework-specific integrations that behave differently from plain React.
-
-## When to use this skill
-
-- Creating or reviewing App Router routes, layouts, and metadata.
-- Deciding whether a component or feature belongs on the server or client side.
-- Configuring Next.js or framework-sensitive integrations.
-- Choosing Next-specific libraries such as internationalization solutions.
-
-## Scope Boundaries
-
-- Use this skill for Next.js framework rules, routing structure, rendering boundaries, and framework-specific integrations.
-- Use `ref-sp-js-react` for general React component structure, hooks, local UI state, and React dependency choices that are not specific to Next.js.
-- Use `ref-sp-js-next-template` when the user is planning or reviewing a whole React and Next app rather than one framework concern.
-- Use `ref-sp-js-typescript` when the question is primarily about strict type modeling or TypeScript configuration.
-- Use `ref-sp-js-web-standalone-template` when the requirement is a browser-only app that should stay framework-free and no-build by default.
+Next.js framework rules. React itself is `ref-sp-js-react`; planning a whole app is
+`ref-sp-js-next-template`; strict types are `ref-sp-js-typescript`; framework-free apps are
+`ref-sp-js-web-standalone-template`. Expo Router is also file-based, but Server Components,
+`'use client'`, and Next's metadata and data APIs don't transfer to it (`ref-sp-js-expo`).
 
 ## Defaults
 
-- Prefer App Router for new Next.js work.
-- Prefer Server Components by default and add `'use client'` only where interactivity or browser-only APIs require it.
-- Prefer thin route files that delegate reusable UI and logic into feature code.
-- Prefer strict TypeScript for Next apps unless the repo already made a different deliberate choice.
-- Prefer Yarn for dependency management and script execution in Node-based Next projects.
-- Prefer official framework integrations when a library needs special Next.js wiring.
-- Prefer `next-intl` when a Next app genuinely needs internationalization.
+- App Router for new work; strict TypeScript unless the repo chose otherwise; Yarn by default.
+- Prefer official framework integrations when a library needs Next wiring; treating it like a
+  plain React package often fails in subtle ways.
 
-## Task Framing
-
-| Command or action | What | Why | When | Expected outcome |
-| --- | --- | --- | --- | --- |
-| Choose the rendering boundary | Decide whether the route, layout, or component stays on the server or crosses into `'use client'`. | Next.js stays simpler when client code is introduced deliberately instead of spreading everywhere. | When adding interactivity, browser APIs, or async data. | Server and client responsibilities are explicit. |
-| Keep route files thin | Move reusable UI and feature logic out of route entry points. | Route files become hard to maintain when they own layout, data, and component orchestration at once. | When a route or layout starts growing. | App Router files stay readable and framework-focused. |
-| Choose framework integrations | Use the official integration path for UI or i18n libraries that need framework wiring. | Next-specific integrations often fail in subtle ways when treated like plain React packages. | When adding MUI, i18n, or other framework-aware tooling. | The integration matches documented Next behavior. |
-
-## Core Rules
-
-### Routes and layouts
+## Routes and layouts
 
 - Keep route entry points focused on routing, metadata, and high-level composition.
 - Prefer colocating feature components outside the route file once the UI grows beyond a small route shell.
 - Keep layout and page composition readable from top to bottom.
 
-### Client and server boundaries
+## Client and server boundaries
 
 - Default to Server Components when the code does not need browser state, DOM APIs, or event handlers.
 - Add `'use client'` at the narrowest practical boundary.
 - Do not move entire route trees to the client just because one leaf needs interactivity.
 - Do not construct request-scoped state at module scope: a module-level `new QueryClient()` (or a similar client) is shared across requests on the server and can leak data between users. Create such clients per request inside a client component with `useState(() => new QueryClient())` instead. See `ref-sp-dev-coding-patterns` for the general import-side-effect rule.
 
-### Integrations and libraries
+## Integrations and libraries
 
 - If the app uses MUI, prefer the official MUI and Next.js integration path instead of ad hoc SSR wiring.
 - Prefer `next-intl` when localization is required in App Router projects.
 - Keep package manager usage consistent; do not mix Yarn with another Node package manager without a repo-wide reason.
 
-## Validation
+## Before finishing
 
-- Route and layout files stay thin and framework-focused.
-- Client boundaries are narrow and justified.
-- Framework-specific libraries use the official Next integration path.
+- Run the quick Next.js review pass in `./references/checklist.md`.
 - Internationalization is added only when the app actually needs it.
 
-## References
+## Sources
 
 - Next.js Documentation: <https://nextjs.org/docs>
 - Next.js App Router Documentation: <https://nextjs.org/docs/app>
 - MUI Next.js Integration: <https://mui.com/material-ui/integrations/nextjs/>
 - next-intl App Router Guide: <https://next-intl.dev/docs/getting-started/app-router>
-- Review `./evals/evals.json` when validating output quality for Next framework guidance.
 
 ## Checklist
 
@@ -302,80 +404,38 @@ Provide portable defaults for maintainable Next.js apps, especially around App R
 
 # ref-sp-js-next-template
 
-_When this applies: App-level guidance for building a full React and Next.js application. Use when: scaffolding or reviewing a whole React/Next app, choosing the baseline stack and package manager, deciding app-level structure, or comparing a full app against a simpler standalone browser tool._
+_When this applies: Planning a whole React + Next.js app: the baseline stack (App Router, strict TypeScript, Yarn), top-level structure, one composition root, and whether the job needs a full app at all. Use when scaffolding or reviewing a complete React/Next app._
 
 # React + Next App
 
-## Purpose
-
-Provide app-level defaults for planning and reviewing a whole React and Next.js application without duplicating the lower-level framework guidance that belongs in `ref-sp-js-react`, `ref-sp-js-next`, and `ref-sp-js-typescript`.
-
-## When to use this skill
-
-- Scaffolding a new React and Next.js app.
-- Reviewing whether an existing React and Next app has a coherent baseline stack and folder structure.
-- Deciding whether a requirement deserves a full app or can stay a simpler standalone browser tool.
-- Choosing app-level defaults such as package manager, TypeScript baseline, and top-level structure.
-
-## Scope Boundaries
-
-- Use this skill for whole-app setup, baseline stack decisions, and top-level app structure.
-- Use `ref-sp-js-react` for component internals, hooks, local UI state, and general React dependency choices.
-- Use `ref-sp-js-next` for App Router structure, client and server boundaries, framework integrations, and Next-specific library choices.
-- Use `ref-sp-js-typescript` for strict type modeling, runtime boundaries, and `tsconfig` design.
-- Use `ref-sp-js-web-standalone-template` when the requirement can stay a no-build browser app instead of becoming a full React and Next project.
+App-level decisions only. Component and hook rules are `ref-sp-js-react`; App Router, `use client`,
+metadata, and integrations are `ref-sp-js-next`; types are `ref-sp-js-typescript`. If the job can
+stay a no-build browser tool, use `ref-sp-js-web-standalone-template` instead.
 
 ## Defaults
 
-- Prefer Next.js App Router plus strict TypeScript as the baseline for a whole React and Next app.
-- Prefer Yarn for dependency management and script execution in Node-based React and Next apps.
-- Keep the top-level app structure small and feature-first.
-- Prefer one coherent UI system across the app instead of mixing multiple styling and component stacks.
-- Decide early whether the app can stay static-friendly or genuinely needs server-dependent features.
+- Baseline: Next.js App Router, strict TypeScript, Yarn.
+- One coherent UI system across the app; no mixed styling or component stacks.
+- Decide early whether the app can stay static-friendly or genuinely needs server features.
 
-## Task Framing
+## App baseline
 
-| Command or action | What | Why | When | Expected outcome |
-| --- | --- | --- | --- | --- |
-| Choose the app baseline | Set the package manager, framework baseline, and TypeScript level before feature work sprawls. | App-level drift becomes expensive once routes, components, and scripts are already spread across the repo. | When starting or re-baselining a React and Next app. | The app has one clear baseline stack and workflow. |
-| Shape the top-level layout | Decide how routes, features, shared UI, and styles should be separated. | Whole apps get hard to navigate when route files, feature code, and shared UI all live at the same level. | When scaffolding or refactoring the app shell. | The main source tree has clear app-level ownership boundaries. |
-| Compare app versus standalone | Judge whether the requirement truly needs React and Next or can stay a simpler browser app. | Full app infrastructure is expensive when the problem could stay no-build and local. | When the requested feature looks like a small tool or local utility. | The chosen app model matches the actual problem size. |
+When choosing the app baseline and top-level structure, see the "App stack" section below.
 
-## Core Rules
-
-### App baseline
-
-- Make the package manager explicit and keep the Node-based workflow on Yarn consistently.
 - Keep the initial app baseline minimal instead of front-loading many optional libraries.
-- Let `ref-sp-js-react` and `ref-sp-js-next` own the detailed framework rules instead of copying them into this skill.
 
-### Top-level structure
+## Top-level structure
 
-- Keep the route tree, feature code, shared UI, and app-shell code in predictable separate areas.
+- Keep the top level small and feature-first: route tree, feature code, shared UI, and app shell in
+  predictable separate areas.
 - Designate one composition root — the root layout and its providers — as the place to wire app-wide singletons and context providers; keep ordinary feature modules import-inert so importing them does no work. See `ref-sp-js-react` and `ref-sp-js-next` for the per-request and `use client` specifics.
 - Keep app-level ownership boundaries obvious before worrying about lower-level route or component refinements.
 - Avoid leaving prototypes, migration scripts, or maintenance helpers inside the main app tree.
 
-### Decision rules
+## Before finishing
 
-- If the requirement is a local browser app that can stay framework-free, prefer `ref-sp-js-web-standalone-template` instead of escalating to a full app.
-- If the question turns into component internals, hook design, or React dependency choices, load `ref-sp-js-react`.
-- If the question turns into App Router, `use client`, metadata, or Next-specific integrations, load `ref-sp-js-next`.
-
-## Validation
-
-- The app baseline clearly names Next.js, TypeScript, and Yarn.
-- The top-level layout separates routes, feature code, shared UI, and maintenance surfaces intentionally.
-- The chosen app model is justified instead of using full app infrastructure by habit.
-- Lower-level React, Next.js, and TypeScript guidance is sourced from the dedicated reference skills instead of being duplicated here.
-
-## References
-
-- Read `ref-sp-js-react` for component, hook, and React dependency guidance.
-- Read `ref-sp-js-next` for App Router, rendering-boundary, and Next-specific integration guidance.
-- Read `ref-sp-js-typescript` for strict TypeScript and runtime-boundary guidance.
-- Read `ref-sp-js-web-standalone-template` when the feature may not need a full React and Next app.
-- Review `./evals/evals.json` when validating output quality for app-level planning guidance.
+- Run the quick whole-app review pass in `./references/checklist.md`.
+- The choice of a full app over a standalone tool is justified, not habit.
 
 ## App stack
 
@@ -415,75 +475,57 @@ Provide app-level defaults for planning and reviewing a whole React and Next.js 
 
 # ref-sp-js-react
 
-_When this applies: Portable React guidance for components, hooks, client-side state, and React-friendly library choices. Use when: creating or reviewing React components, choosing React libraries, deciding where UI or async state should live, or refactoring a React feature that is getting hard to read._
+_When this applies: React components and hooks that stay readable: one-pass render flow, the narrowest state owner, effects only for sync, and few deliberate libraries (MUI, zod, TanStack Query). Use when building, refactoring, or reviewing React, or choosing a React library._
 
 # React
 
-## Purpose
-
-Provide portable defaults for readable React code, disciplined hook boundaries, and dependency choices that solve real UI complexity without growing a stack by accident.
-
-## When to use this skill
-
-- Creating or refactoring React components or hooks.
-- Deciding where local UI state, derived state, and async server state should live.
-- Choosing React libraries for UI, validation, caching, or date handling.
-- Reviewing whether a React feature is too coupled, too stateful, or carrying unnecessary dependencies.
-
-## Scope Boundaries
-
-- Use this skill for React component design, hook conventions, and React-focused library choices.
-- Use `ref-sp-js-next` when the main question is about App Router, routing, client or server component boundaries, metadata, or other Next.js-specific integrations.
-- Use `ref-sp-js-typescript` when the main question is about strict type modeling, runtime trust boundaries, or `tsconfig` design rather than React behavior.
-- Use `ref-sp-js-javascript` when the code intentionally stays plain JavaScript with JSDoc and the main question is not React-specific.
-- Use `ref-sp-js-next-template` when the user is planning or reviewing a whole React and Next app rather than one React feature.
-- Use `ref-sp-js-web-standalone-template` for no-build browser apps that should stay framework-free by default.
+React itself. Next.js specifics are `ref-sp-js-next` and whole-app planning `ref-sp-js-next-template`;
+type modeling is `ref-sp-js-typescript`; framework-free browser apps are
+`ref-sp-js-web-standalone-template`. For native mobile, `ref-sp-js-react-native` builds on this skill,
+but there is no DOM, MUI doesn't run, and styling and lists work differently; Expo tooling is `ref-sp-js-expo`.
 
 ## Defaults
 
-- Keep components focused enough that the render flow is easy to scan in one pass.
-- Prefer local state for local UI concerns and derive values during render instead of mirroring props into state.
-- Prefer extracted custom hooks when effects, subscriptions, or async coordination repeat across components.
-- Prefer one coherent UI system when a component library is justified.
-- Prefer runtime validation and async caching libraries only when the feature actually crosses those boundaries.
-- Prefer native `Date` and `Intl` first, and use `date-fns` only when date logic becomes genuinely complex.
-- For closed component variant maps, label tables, and route or status dictionaries, prefer const literals as the source of truth and derive unions from them instead of maintaining a second parallel type.
-- Prefer inferred return types for components, hooks, and local helpers; annotate returns only for exported API contracts, framework callbacks, reusable hooks with non-obvious contracts, or cases where inference would widen the type incorrectly.
-- For Node-based React projects, prefer Yarn for dependency management and script execution unless the repo is intentionally Deno-owned.
+- Native `Date` and `Intl` first; `date-fns` only when date logic gets genuinely complex.
+- Infer return types for components, hooks, and helpers; annotate exported contracts, framework
+  callbacks, reusable hooks with non-obvious contracts, or where inference widens wrongly.
+- Yarn for installs and scripts in Node-based projects, unless the repo is Deno-owned.
 
-## Task Framing
-
-| Command or action | What | Why | When | Expected outcome |
-| --- | --- | --- | --- | --- |
-| Review component boundaries | Separate rendering, async work, and state orchestration into components or hooks that can be read in one pass. | React becomes fragile when one file owns layout, effects, mutations, and validation all at once. | When a component is growing or mixing concerns. | The feature is easier to reason about and test. |
-| Choose the state owner | Decide whether state stays local, becomes derived, moves into context, or becomes query-managed. | React code stays simpler when each state value lives at the narrowest level that actually needs it. | When adding filters, forms, dialogs, or remote data. | State placement matches who reads and updates it. |
-| Choose dependencies deliberately | Add a library only if it removes real complexity, with one default per problem type. | React stacks bloat quickly when every concern gets a new helper package. | When evaluating UI, validation, async caching, or date handling. | The feature uses the smallest justified dependency set. |
-
-## Core Rules
-
-### Component structure
+## Component structure
 
 - Keep render logic obvious from top to bottom.
 - Split components when one file heavily mixes layout, data loading, mutations, and event choreography.
 - Prefer composition and explicit props over deep wrapper stacks or implicit children contracts.
+- Extract a hook or child component only when it makes the code easier to read; don't hide simple
+  logic behind one.
 - Preserve semantic HTML even when a component library provides generic wrappers. A native element
   carries role, focusability, and keyboard behaviour that a styled `<div>` does not, and every
-  capability you drop has to be rebuilt in ARIA and kept correct — see
-  `ref-sp-ux-accessibility`.
+  capability you drop has to be rebuilt in ARIA and kept correct (see `ref-sp-ux-accessibility`,
+  its `references/semantic-structure.md`). This rule is web-only:
+  React Native has no semantic elements, so the equivalent discipline there is declaring
+  `accessibilityRole` and friends explicitly. See `ref-sp-js-react-native`.
 - When a component relies on a closed set of variants or labels, keep the canonical list in a const object or tuple and derive the prop or state union from that value.
 - In JSDoc-backed React files, import external types with `/** @import { SomeType } from './somewhere.js' */` instead of duplicating typedefs locally.
 
-### Hooks and state
+## Hooks and state
 
 - Keep state local if one component owns it.
 - Lift state only when multiple consumers truly need to coordinate on the same value.
 - Use derived values during render instead of copying props or query results into extra state.
 - Treat effects as synchronization with external systems, not as a fallback place for ordinary calculations.
+- Extract a custom hook when effects, subscriptions, or async coordination repeat across
+  components.
 - Prefer `useEffectEvent`, `startTransition`, and `useDeferredValue` when they clarify event or effect boundaries or keep interactions responsive.
-- Do not add `useMemo` or `useCallback` by default unless profiling or an established repo convention shows that they earn their keep.
-- Avoid hand-maintained variant unions that duplicate a const dictionary used for rendering badges, tabs, labels, or route metadata; derive those types from the value instead.
+- Do not add `useMemo` or `useCallback` by default unless profiling or an established repo
+  convention shows that they earn their keep. With React Compiler, leave memoization to it in new
+  code and keep existing memoization unless tests show it can go.
+- When a callback needs both a stable identity and the latest values, `useCallback` can't give
+  both: use `useEffectEvent` inside effects, and a ref-backed callback such as MUI's
+  `useEventCallback` for a handler passed to a memoized child. see the "Callbacks" section below.
 
-### Library recommendations
+## Library recommendations
+
+Before choosing a React dependency or judging whether one is justified, see the "Library recommendations" section below.
 
 - Keep library additions rare and intentional.
 - For component-heavy React apps that need a ready-made system, prefer MUI with `@emotion/react` and `@emotion/styled`; if that stack needs icons, prefer `@mui/icons-material`.
@@ -492,21 +534,96 @@ Provide portable defaults for readable React code, disciplined hook boundaries, 
 - Instantiate an app-wide client such as a TanStack `QueryClient` at the composition root, not at the top of an imported module. In a purely client-side app a single module-level instance is acceptable; when the code can also run on the server, create it inside the component with `useState(() => new QueryClient())` so it is not shared across requests. See `ref-sp-dev-coding-patterns` for the general import-side-effect rule.
 - Avoid mixing styling systems casually; if an app already uses a component and theme system such as MUI, do not add Tailwind or a second styling stack without a repo-wide reason.
 
-## Validation
+## Before finishing
 
-- Components have a clear owner for local UI state, derived values, async state, and validation.
-- Effects synchronize with external systems rather than duplicating render-time derivations.
-- Library choices match concrete needs and avoid mixed-stack sprawl.
-- Extracted hooks or child components improve readability instead of hiding simple logic.
+- Run the quick React review pass in `./references/checklist.md`.
+- Every piece of state has a clear owner (local, derived, or async server state), and input crossing a
+  boundary is validated.
 
-## References
+## Sources
 
 - React Documentation: <https://react.dev/>
 - MUI Documentation: <https://mui.com/material-ui/getting-started/>
 - TanStack Query Documentation: <https://tanstack.com/query/latest/docs>
 - Zod Documentation: <https://zod.dev/>
 - date-fns Documentation: <https://date-fns.org/>
-- Review `./evals/evals.json` when validating output quality for React conventions and dependency guidance.
+
+## Callbacks
+
+## Stable Callbacks: useCallback, useEffectEvent, useEventCallback
+
+Read this when a callback's identity matters: an effect re-subscribes on every render, a memoized
+child re-renders because a handler changed, or a handler reads stale state.
+
+### Where useCallback stops helping
+
+`useCallback(fn, deps)` keeps one function only while `deps` stay the same. A callback that must
+read the latest props or state has those values in `deps`, so its identity changes whenever they
+do. Leaving them out keeps the identity but freezes the values the callback sees. There is no deps
+list that gives both a stable identity and fresh values; that is the gap the tools below fill.
+
+With React Compiler, memoization is the compiler's job. The React docs recommend relying on it for
+new code and keeping `useMemo` and `useCallback` as escape hatches for precise control. For existing
+code they recommend leaving memoization in place, or testing carefully before removing it, since
+removing it can change what the compiler produces.
+
+### Inside effects: useEffectEvent
+
+`useEffectEvent` (React 19.2) wraps logic that an effect runs but that should not make the effect
+re-run, such as logging with the current theme when a connection opens.
+
+- Call the function it returns only inside the same component's `useEffect`, `useLayoutEffect`, or
+  `useInsertionEffect`, including callbacks those effects set up, such as an event subscription,
+  or from another Effect Event.
+- Never call it during render, and never pass it to other components or hooks.
+- Never list it in a dependency array: its identity changes on every render by design.
+  `eslint-plugin-react-hooks` v6 or later knows this and enforces the rules above.
+- Don't use it to hide a real dependency. A value the effect should react to stays in the array.
+
+### Handlers passed down: a ref-backed callback
+
+`useEffectEvent` cannot be passed to children, so it doesn't help a handler a memoized child
+receives. When that child's re-renders are measurably costly, a ref-backed callback gives a stable
+function that calls the latest one. MUI's `useEventCallback` (in `@mui/utils`) is this pattern; its
+copy also marks the file `'use client'` and uses `useEffect` instead of `useLayoutEffect` during
+server rendering, to avoid a warning there:
+
+```ts
+import { useLayoutEffect, useRef } from 'react';
+
+const useEventCallback = <Args extends unknown[], Return>(
+  callback: (...args: Args) => Return,
+) => {
+  const latest = useRef(callback);
+  useLayoutEffect(() => {
+    latest.current = callback;
+  });
+  return useRef((...args: Args) => latest.current(...args)).current;
+};
+```
+
+- The ref changes in the owning component's layout effect, after commit, so some callers still
+  see the previous render's callback: a call during render, a child's layout effect (children's
+  run before the parent's), and an unmounting layout effect. The `useEvent` RFC names this the
+  pitfall of userland versions. Call it from event handlers; call it from an effect only when the
+  previous version would do.
+- Prefer the library's copy where the repo already depends on it, over a local one.
+- Reach for it only after the plain handler, or React Compiler, has shown a measured cost.
+
+### The useEvent proposal
+
+React never shipped `useEvent`. Its RFC (reactjs/rfcs#220) was closed after a 2022 update saying it
+would be revised and possibly renamed. What shipped is `useEffectEvent`, which covers the effect
+case and, unlike the proposal, cannot be passed to other components. MUI's own copy is still the
+ref-backed pattern above, with comments pointing to that RFC.
+
+### Sources
+
+- `useEffectEvent`: <https://react.dev/reference/react/useEffectEvent>
+- React 19.2: <https://react.dev/blog/2025/10/01/react-19-2>
+- React Compiler: <https://react.dev/learn/react-compiler/introduction>
+- `useEvent` RFC: <https://github.com/reactjs/rfcs/pull/220>
+- MUI `useEventCallback`: <https://github.com/mui/material-ui/blob/master/packages/mui-utils/src/useEventCallback/useEventCallback.ts>
 
 ## Checklist
 
@@ -515,6 +632,9 @@ Provide portable defaults for readable React code, disciplined hook boundaries, 
 - Components and hooks have clear ownership boundaries instead of mixing rendering, effects, mutations, and validation in one place.
 - State lives at the narrowest level that actually needs to read or update it.
 - Effects synchronize external systems rather than recomputing ordinary derived values.
+- An effect that re-runs only because a callback changed identity: if that callback is logically an
+  event, not something the effect should react to, it moves into `useEffectEvent`; otherwise it
+  stays a dependency.
 - Library additions are justified and match the default recommendations for the actual problem.
 - The UI and styling stack is coherent instead of mixing overlapping systems casually.
 - Query or mutation abstractions are used only when caching, invalidation, retries, or background refresh genuinely matter.
@@ -563,58 +683,30 @@ Provide portable defaults for readable React code, disciplined hook boundaries, 
 
 # ref-sp-js-typescript
 
-_When this applies: Portable TypeScript guidance for strict typing, runtime boundaries, and maintainable scripts or apps. Use when: writing or reviewing TypeScript code, types, or configuration decisions._
+_When this applies: Strict TypeScript: unions over optional soup, unknown plus narrowing, const-first literal maps, branded types, TypeScript 6 tsconfig defaults, runtime validation at boundaries, direct Node execution, side-effect-free modules, and .ts vs .mts. Use when writing, reviewing, or configuring TypeScript._
 
 # TypeScript
 
-## Purpose
-
-Provide portable TypeScript defaults that keep types honest, runtime boundaries explicit, and code readable under strict settings.
-
-## When to use this skill
-
-- Writing or refactoring TypeScript modules or scripts.
-- Deciding how to model states, responses, and shared types.
-- Reviewing TypeScript config and type-checking strictness.
-- Handling unknown external data safely.
-
-## Scope Boundaries
-
-- Use this skill for strict TypeScript design, runtime boundaries, and package-level structure.
-- Use `ref-sp-js-react` when the main question is about React component structure, hooks, client-side state ownership, or React-specific dependency choices.
-- Use `ref-sp-js-next` when the main question is about Next.js framework structure, App Router, or Next-specific integrations.
-- Use `ref-sp-js-javascript` when the code intentionally stays in plain JavaScript with JSDoc rather than full TypeScript.
-- Use `ref-sp-dev-coding-patterns` for language-agnostic naming, comments, CLI ergonomics, and testing defaults.
-- Use `ref-sp-dev-projects-architecture` for generic feature-boundary or shared-utility decisions that are not TypeScript-specific.
+Strict TypeScript defaults. Plain JavaScript with JSDoc is `ref-sp-js-javascript`; React and
+Next.js are `ref-sp-js-react` and `ref-sp-js-next`. React Native and Expo (`ref-sp-js-react-native`,
+`ref-sp-js-expo`) use these typing rules, but Metro bundles their app code, so the Node-execution and
+per-runtime `tsconfig` rules don't apply there. Language-neutral defaults are
+`ref-sp-dev-coding-patterns`.
 
 ## Defaults
 
-- Prefer strict mode and keep it strict.
-- Prefer `unknown` plus narrowing over `any`.
-- Prefer discriminated unions for stateful variants.
-- Prefer explicit runtime validation at trust boundaries.
-- Prefer inferred function return types by default when TypeScript can express the result cleanly from the implementation.
-- Add explicit return annotations when the function defines a public API contract, implements an interface or overload, is recursive or generic enough to infer poorly, returns a deliberately narrow union, or crosses a framework/library boundary where the contract matters more than the implementation.
-- Prefer `as const` for fixed literal maps and tuples when the exact keys or values matter; do not widen them to `Record<string, ...>` or `string[]` unless the surface is intentionally open-ended.
-- Prefer const data as the source of truth for closed sets: derive key and value unions from `as const` objects or tuples instead of maintaining a parallel hand-written type that can drift.
-- Prefer TypeScript over plain JavaScript in modern Node and Deno codebases because current runtimes can execute `.ts` and `.mts` directly.
-- Modern Node can run TypeScript directly through built-in type stripping; do not add `ts-node`, `tsx`, or a build step just to execute ordinary Node-owned `.ts` or `.mts` scripts.
-- Prefer `.ts` for ordinary TypeScript modules, colocated feature tests, and most feature code.
-- Prefer `.mts` for Node ESM scripts that are executed directly by Node and need the extension to communicate module format clearly.
-- Prefer `const` arrow functions for TypeScript helpers, callbacks, components, and script-local functions.
-- Prefer Yarn for dependency management and script execution in Node-based TypeScript projects unless the repo is intentionally Deno-owned.
+- Strict mode, and keep it strict. `unknown` plus narrowing over `any`; discriminated unions for
+  stateful variants.
+- Prefer TypeScript to JavaScript in modern Node and Deno, which run `.ts` and `.mts` directly;
+  don't add `ts-node`, `tsx`, or a build step just to execute them.
+- `const` arrow functions for helpers, callbacks, components, and script-local functions.
+- Infer return types by default; annotate public API contracts, interface or overload
+  implementations, recursive or poorly inferred generics, deliberately narrow unions, and
+  framework or library boundaries.
+- Yarn for installs and scripts in Node-based projects, unless the repo is Deno-owned.
+- For CLI libraries and their configuration, see `ref-sp-js-javascript`; they apply to TypeScript too.
 
-## Task Framing
-
-| Command or action | What | Why | When | Expected outcome |
-| --- | --- | --- | --- | --- |
-| Model a runtime boundary | Decide where external data becomes validated domain data. | TypeScript is safest when compile-time certainty matches runtime reality. | When reading network, file, env, or parsed JSON input. | The code narrows or validates untrusted input before use. |
-| Place types and features | Keep package-owned code and its local types under a readable `src/<feature>/` layout. | Deeply shared `types/` folders often grow faster than the actual features they serve. | When starting or reorganizing a package. | The feature and the types it owns are easy to find together. |
-| Review strictness and readability | Check whether utility types, generics, and unions are helping or obscuring the model. | Strictness loses value when the types stop communicating intent. | When reviewing or refactoring a non-trivial TypeScript module. | Runtime safety stays strong without burying the domain in type tricks. |
-
-## Core Rules
-
-### Type design
+## Type design
 
 - Model states and variants with unions instead of optional-property soup.
 - Use utility types sparingly and only when they clarify intent.
@@ -622,8 +714,32 @@ Provide portable TypeScript defaults that keep types honest, runtime boundaries 
 - When a fixed lookup object already defines the allowed states, labels, or variants, derive unions from it instead of duplicating the same domain in a separate alias or enum.
 - Small helpers such as `type Keys<T extends object> = keyof T` and `type Values<T extends object> = T[Keys<T>]` are fine when they make those derived unions easier to read and reuse.
 - Avoid deep type-level cleverness when a simple domain type would read better.
+- Brand values that share a primitive but must never be swapped, such as two kinds of id or two
+  currencies, and create them only through a constructor that validates at the boundary. The
+  brand exists only for the checker; at runtime the value stays a plain string or number.
+- Mark a generic parameter `const` (TypeScript 5.0+) when callers pass literal arrays or objects
+  whose exact values matter, so they need not write `as const` at each call.
+- When each call should infer its own type, put the type parameter on the call signature
+  (`type Wrap = <F extends AnyFn = () => void>(fn: F) => ...`), not on the alias
+  (`type Wrapped<F extends AnyFn = () => void> = ...`): an alias parameter is fixed once, and a
+  bare `Wrapped` silently means `Wrapped<() => void>`.
 
-### Const-first modeling
+```ts
+type Brand<T, Name extends string> = T & { readonly __brand: Name };
+export type UserId = Brand<string, 'UserId'>;
+export const toUserId = (raw: string): UserId => {
+  if (!/^u_[a-z0-9]+$/.test(raw)) throw new Error(`Not a user id: ${raw}`);
+  return raw as UserId;
+};
+
+const pick = <const Keys extends readonly string[]>(keys: Keys) => keys;
+const columns = pick(['id', 'name']); // readonly ['id', 'name'], not string[]
+
+type AnyFn = (...args: never[]) => unknown;
+type Wrap = <F extends AnyFn = () => void>(fn: F) => (...args: Parameters<F>) => ReturnType<F>;
+```
+
+## Const-first modeling
 
 - Prefer this pattern for closed maps and label sets:
 
@@ -643,36 +759,49 @@ export type StatValueLabel = Values<typeof statValueLabels>;
 
 - Use an explicit `Record<...>` annotation only when the object is intentionally open-ended or must satisfy a broader external contract.
 
-### Runtime boundaries
+## Runtime boundaries
 
 - Treat network data, filesystem data, environment variables, and parsed JSON as untrusted until validated.
 - Narrow `unknown` with guards or validation helpers before use.
 - Do not let compile-time confidence hide missing runtime checks.
 
-### Direct Node execution
+## Direct Node execution
 
 - Use direct Node TypeScript execution for Node-owned scripts when the supported Node version includes built-in type stripping; older Node 22 releases may need `--experimental-strip-types`.
 - Keep directly executed TypeScript erasable: avoid syntax that requires transformation, such as enums, namespaces with runtime output, or parameter properties, unless the repo intentionally enables a transform path.
 - Direct execution is not type checking. Keep `tsc --noEmit`, editor checks, or another explicit checker when correctness depends on TypeScript diagnostics.
 - Do not ship directly executed `.ts` or `.mts` files as no-build package runtime from `node_modules`; Node rejects type stripping there, so publish JavaScript or use `.mjs` plus JSDoc/checkJs when no build exists.
 
-### Code structure
+## Code structure
 
 - Keep module top level free of side effects: importing a module should bind names, not open connections, read environment, or construct stateful clients. Export a factory such as `export const createDb = () => connect(env.databaseUrl)` instead of a ready-made instance, so imports stay order-independent and tree-shaking and test isolation keep working.
 - Construction at an application entry point or composition root is the intended exception; the rule targets work triggered by *importing* an ordinary module. See `ref-sp-dev-coding-patterns` for the portable rule.
 - Keep types close to the feature or module that owns them.
-- Extract shared types only when they are truly shared.
-- Prefer readable named `const` arrow functions and objects over dense callback chains.
+- Extract shared types only when they are truly shared; a deep shared `types/` folder tends to grow
+  faster than the features it serves.
 - Use function declarations only when the declaration form is materially useful, such as overload implementations, generators, intentional hoisting, or matching an existing framework/API convention.
-- Let ordinary helper return types be inferred; annotate return types when they communicate an API boundary or prevent accidental widening.
 
-### File and config conventions
+## File and config conventions
+
+For ready-to-adapt `tsconfig` templates, see the "Config templates" section below.
 
 - Use `.ts` for package code, browser-oriented modules, and most feature files.
 - Use `.mts` for repo scripts or Node-run ESM entrypoints when the runtime or surrounding repo conventions rely on explicit module extensions.
 - Use `.d.ts` for ambient declarations or globals that support the main code, such as userscript global definitions.
 - Split `tsconfig` files by runtime surface when a repo mixes Node scripts, browser modules, and userscripts instead of forcing one project file to describe incompatible environments.
 - Prefer Jest when a Node-managed package needs one test runner for colocated JavaScript and TypeScript feature tests.
+- Set `strict`, `types`, `target`, and `module` explicitly, in the project file or a base it
+  extends. TypeScript 6 defaults: `strict` on; `types` `[]`, so `process` is unknown until
+  `"types": ["node"]` lists it, even with `@types/node` installed; `target` `es2025`; and a
+  `module` that is not `esnext`. When `tsc` emits files, also set `rootDir`: it defaults to the
+  folder holding `tsconfig.json`, so output can land in `dist/src/`.
+- Use no option TypeScript 6 deprecates. `tsc` reports each as an error (TS5101 or TS5107), and
+  TypeScript 7, the native compiler, drops them. Among them: `baseUrl`, `moduleResolution`
+  `node`, `node10`, or `classic`, `target` `es5`, `downlevelIteration` (even `false`),
+  `outFile`, `module` `amd`, `umd`, or `system`, and `esModuleInterop: false`. Use `paths`
+  without `baseUrl`, and `nodenext` or `bundler` for module resolution.
+  `"ignoreDeprecations": "6.0"` is a short bridge during an upgrade, not a fix. The `module Foo {}`
+  namespace keyword is a compile error too; write `namespace Foo {}`, or better, a module file.
 
 ## Example Layouts
 
@@ -709,28 +838,20 @@ tsconfig.json
 
 ## Gotchas
 
-- Strict compile-time checks do not replace runtime validation for external data.
-- `unknown` is only safer than `any` if the code actually narrows it before use.
-- Large type-level abstractions can hide the domain model instead of clarifying it.
-- Parallel literal types and literal objects drift unless one becomes the clear source of truth; prefer the const object and derive from it.
 - Node's TypeScript execution strips types; it does not replace a checker or make non-erasable TypeScript syntax safe in every runtime mode.
 - A side effect at module top level — a `connect(...)` or `new Client(...)` bound at import — breaks `sideEffects: false` tree-shaking and makes import order significant; defer it to an exported factory.
-- No-build package runtime under `node_modules` is the important exception: use emitted JavaScript or JSDoc-backed `.mjs` there.
 
-## Validation
+## Before finishing
 
-- No new `any` escapes or unchecked casts were introduced without strong justification.
-- External input is validated before domain logic uses it.
-- Shared types are easy to locate and easy to understand.
-- Module imports have no side effects; connections and stateful clients are built by exported factories, not at import time.
-- Functions follow the local const-arrow default unless overloads, generators, intentional hoisting, or an API convention justify a declaration.
-- The code does not stay on plain JavaScript merely to avoid `tsc`, `ts-node`, or a build step that modern Node and Deno runtimes no longer need.
-- The resulting code remains readable to someone who did not write the types.
+- Run the quick strict-TypeScript review pass in `./references/checklist.md`.
+- No new `any` or unchecked cast without a strong reason.
+- The types read clearly to someone who didn't write them.
 
-## References
+## Sources
 
 - TypeScript Handbook: <https://www.typescriptlang.org/docs/>
 - TSConfig Reference: <https://www.typescriptlang.org/tsconfig>
+- TypeScript 6.0 release notes: <https://www.typescriptlang.org/docs/handbook/release-notes/typescript-6-0.html>
 
 ## Checklist
 
@@ -747,6 +868,7 @@ tsconfig.json
 - Complex unions, generics, or mapped types clarify the domain instead of obscuring it.
 - The final code remains readable to an engineer who did not write the original types.
 - No-build package runtime under `node_modules` emits JavaScript or uses `.mjs` plus JSDoc/checkJs instead of relying on Node type stripping.
+- `tsconfig` sets `strict`, `types`, `target`, and `module` (directly or through a base it extends), sets `rootDir` when `tsc` emits files, and uses no option TypeScript 6 deprecates (`tsc` reports them as TS5101 or TS5107).
 
 ## Config templates
 
@@ -808,7 +930,9 @@ Document the SwiftPost-specific UI layer built in `@swiftpost/elysium`. Use this
 | Style utilities (`spreadSx`) | `@swiftpost/elysium/utils/styles/sxProps` |
 | Theme provider | `@swiftpost/elysium/core/ThemeProvider` |
 | Cache provider | `@swiftpost/elysium/core/AppRouterCacheProvider` |
-| Theme object / font | `@swiftpost/elysium/themes/gamut` |
+| Default theme | `@swiftpost/elysium/themes/gamut` |
+| Theme factory | `@swiftpost/elysium/themes/createSiteTheme` |
+| Base path helpers | `@swiftpost/elysium/utils/basePath` |
 | Static theme options | `@swiftpost/elysium/themes/gamut/static` |
 | Color tokens | `@swiftpost/elysium/colors/material` |
 | MUI Icons | `@mui/icons-material` |
@@ -819,9 +943,16 @@ Thin re-exports of MUI components. Import from `@swiftpost/elysium/ui/base/*`.
 
 | Component | MUI Source | Notes |
 |-----------|-----------|-------|
+| `Alert` | `@mui/material/Alert` | |
 | `Autocomplete` | `@mui/material/Autocomplete` | |
 | `Box` | `@mui/material/Box` | |
-| `Button` | `@mui/material/Button` | |
+| `Breadcrumbs` | `@mui/material/Breadcrumbs` | |
+| `Button` | `@mui/material/Button` | For navigation, use `ButtonLink`. |
+| `Card`, `CardContent`, `CardMedia` | `@mui/material/Card…` | For a clickable card, use `CardLink`. |
+| `Chip` | `@mui/material/Chip` | |
+| `Container`, `Divider`, `Grid`, `Paper` | `@mui/material/…` | |
+| `IconButton` | `@mui/material/IconButton` | |
+| `List`, `ListItem` | `@mui/material/List…` | |
 | `Checkbox` | `@mui/material/Checkbox` | |
 | `FormControl` | `@mui/material/FormControl` | |
 | `FormLabel` | `@mui/material/FormLabel` | |
@@ -846,13 +977,22 @@ import type { TextProps } from '@swiftpost/elysium/ui/base/Text';
 
 ## Enhanced Components
 
-### Link
+### Link, ButtonLink, CardLink
 
-`@swiftpost/elysium/ui/Link` integrates `next/link` with MUI styling. Use it for navigation instead of raw `next/link`.
+Client components that route site paths (`/about/`) through `next/link`, so the base path and prefetching
+apply, and open full URLs as plain links. `Link` takes `external` (new tab, `rel="noopener"`) and
+`inheritStyle`. A server page can render them, because the `component={NextLink}` hand-off happens inside
+the client component.
 
 ### Image
 
-`@swiftpost/elysium/ui/Image` wraps `next/image` and falls back to plain `<img>` for simple URL sources without dimensions.
+`@swiftpost/elysium/ui/Image` uses `next/image` for imported images and falls back to a plain `<img>` for
+address sources, adding the base path with `withBasePath`.
+
+### ColorModeMenu
+
+`@swiftpost/elysium/ui/ColorModeMenu` switches system, light and dark through MUI's `useColorScheme`. Pass
+`labels` for another language. Needs a theme from `createSiteTheme`.
 
 ### ContentFittedStack
 
@@ -866,8 +1006,13 @@ import type { TextProps } from '@swiftpost/elysium/ui/base/Text';
 
 - `@swiftpost/elysium/core/AppRouterCacheProvider` wraps the MUI Emotion cache for App Router.
 - `@swiftpost/elysium/core/ThemeProvider` is the client wrapper around the theme.
-- `@swiftpost/elysium/themes/gamut` exports the runtime theme and font.
-- `@swiftpost/elysium/themes/gamut/static` exports SSR-safe theme values.
+- `@swiftpost/elysium/themes/createSiteTheme` builds a theme from static options and light and dark
+  `SchemeColors`, as CSS variables with a `surface` palette (`alt`, `footer`, `footerText`,
+  `footerLink`, `link`), a focus ring, flat buttons, and accent text in the link color.
+- `@swiftpost/elysium/themes/gamut` exports Gamut, the default theme: giordytech's colors with
+  Neve-like shapes and a system font.
+- `@swiftpost/elysium/themes/gamut/static` exports SSR-safe values: `staticThemeOptions`,
+  `containerMaxWidth`, `colorSchemeAttribute`, `darkSchemeClass`.
 
 ## Elysium-Specific Styling Helpers
 
@@ -898,63 +1043,91 @@ Define the Next.js-specific rules and constraints for this static-export project
 
 ## Scope Boundaries
 
-- Use this skill for the constraints that are specific to this template: static-export limits, the `page.tsx` + `ClientWrapper.tsx` pattern, Elysium routing wrappers, and `staticTheme` access.
+- Use this skill for the constraints that are specific to this template: static-export limits, the
+  server-page pattern, base-path-aware links, metadata, and MDX rendering.
 - Use `ref-sp-js-next` for portable Next.js guidance — App Router structure, general client/server boundary defaults, and framework integrations. This skill layers on top of it and does not restate it.
 - Use `ref-spst-dev-site-architecture` when the question is about package boundaries or where a file belongs rather than a Next.js rule.
 
 ## Core Constraint: Static Export Only
 
-This is a **frontend-only** Next.js project exported as a static website. The following server features are **forbidden**:
+This is a **frontend-only** Next.js 16 project exported as a static website (`output: 'export'`,
+`trailingSlash: true`, unoptimized images). The following server features are **forbidden**:
 
 - Server Actions
-- API routes (`app/api/`)
-- Dynamic server rendering (`getServerSideProps`, server-only `cookies()`, `headers()`)
+- API routes (`app/api/`); a route handler is allowed only with `export const dynamic = 'force-static'`,
+  which writes it once at build time (the blog's `feed.xml`)
+- Request-time rendering (`cookies()`, `headers()`, search params read on the server)
 - Middleware (runs on server)
 - ISR / revalidation
 
-Everything must work as a fully static site (`output: 'export'` in next.config.ts).
+Dynamic routes set `export const dynamicParams = false` and list every page in `generateStaticParams`.
+`sitemap.ts` and `robots.ts` set `dynamic = 'force-static'`. The build runs
+`scripts/flattenSegments.mts` afterwards, so plain static hosts serve Next 16's prefetch files.
 
 ## Page Pattern
 
-Pages follow a thin Server Component pattern to minimize the `'use client'` boundary:
-
-1. **`page.tsx`** — Server Component. Exports metadata and renders a Client Wrapper. No hooks, no state, no `'use client'`.
-2. **`ClientWrapper.tsx`** — `'use client'` component. Contains or composes the actual interactive UI.
-
-```tsx
-// app/my-route/page.tsx
-import ClientWrapper from './ClientWrapper';
-
-export const metadata = { title: 'My Route' };
-
-const Page = () => <ClientWrapper />;
-export default Page;
-```
+`page.tsx` is a **server component**: it exports `metadata` (or `generateMetadata`) and composes a
+template, sections and content. Interactivity lives in small client components (`'use client'`) that the
+page renders, such as `RequestForm`, `MobileMenu` or `ColorModeMenu`. Never mark a page as client.
 
 ```tsx
-// app/my-route/ClientWrapper.tsx
-'use client';
+// app/services/page.tsx
+import type { Metadata } from 'next';
 
-import Dashboard from '@/features/my-feature/components/Dashboard';
+import PageHeader from '@/components/PageHeader';
+import { servicesPage } from '@/content/pages';
+import { pageMetadata } from '@/lib/metadata';
+import PageTemplate from '@/templates/PageTemplate';
 
-const ClientWrapper = () => <Dashboard />;
-export default ClientWrapper;
+export const metadata: Metadata = pageMetadata(servicesPage);
+
+const ServicesPage: React.FC = () => (
+  <PageTemplate>
+    <PageHeader title={servicesPage.title} intro={servicesPage.description} />
+  </PageTemplate>
+);
+
+export default ServicesPage;
 ```
 
-## Routing & Navigation
+A new page also gets its entry in `content/pages.ts` (path, title, description), its path in
+`app/sitemap.ts`, and, if it belongs in the menu, an entry in `navigation`.
 
-- **Never use `next/link` directly.** Use `Link` from `@swiftpost/elysium/ui/Link`, which wraps `next/link` with MUI styling.
-- **Never use `next/image` directly.** Use `Image` from `@swiftpost/elysium/ui/Image`.
-- Pages and routes live in `packages/main/src/app/`.
+A server component cannot hand a function to a client component: not `component={NextLink}`, not an
+`sx` callback, not an event handler. Use elysium's client wrappers (`Link`, `ButtonLink`, `CardLink`), or
+make the piece that needs the function a client component.
+
+## Metadata
+
+`pageMetadata` in `src/lib/metadata.ts` builds title, description, canonical address and Open Graph
+from a page's content entry; the root layout sets the title template (`%s · Site name`), `metadataBase`
+and the RSS link. Next merges metadata one level deep, so a page that sets `openGraph` itself must repeat
+the shared fields: use `pageMetadata` instead.
+
+## Routing, Links and the Base Path
+
+- The base path comes from `SITE_BASE_PATH` at build time (`/repo-name` for a GitHub Pages project
+  site; CI sets it). `next.config.ts` validates it and exposes it as `NEXT_PUBLIC_BASE_PATH`.
+- **Never use `next/link` or MUI `href` directly** for site paths. Use `Link`, `ButtonLink` or `CardLink`
+  from elysium, which go through `next/link` and get the base path.
+- **Never use `next/image` or a raw `<img>`** for site images. Use elysium's `Image`, which adds the base
+  path to plain addresses; in CSS `url()`, wrap the path with `withBasePath`.
+- Paths end with `/`, matching `trailingSlash`.
+
+## MDX
+
+Blog posts and legal pages are MDX compiled on the server at build time by `renderMdx`
+(`@mdx-js/mdx` `evaluate`, with `remark-gfm`, `remark-directive` and the local `remarkCallouts`). Front
+matter is read with `gray-matter`. See `packages/main/src/features/blog/AGENTS.md`.
 
 ## Static Theme Access
 
-To use theme values without `'use client'`, import from `@/styles/staticTheme`:
+Server components read theme values from `@/styles/staticTheme` (`staticTheme`, `containerMaxWidth`,
+`darkSchemeClass`), never from the client theme:
 
 ```tsx
 import { staticTheme } from '@/styles/staticTheme';
 
-// Works in Server Components — no hooks needed
 const spacing = staticTheme.spacing(2); // '1rem'
 ```
 
@@ -1135,24 +1308,23 @@ sx={{
 - Use `staticTheme` from `@/styles/staticTheme` for static app values that need to be available outside client-only theme callbacks.
 - Use Elysium theme exports from `@swiftpost/elysium/themes/gamut` or `@swiftpost/elysium/themes/gamut/static` when working inside the Elysium package.
 - Use spacing, palette, typography, and breakpoint tokens rather than repeating raw values.
-- Keep palette changes coordinated with `packages/main/src/styles/theme.ts` and `packages/elysium/themes/gamut` instead of scattering color literals.
+- Change colors in the theme (`packages/elysium/themes/gamut`, or a new theme built with `createSiteTheme`) instead of scattering color literals.
 - Add theme tokens only when they represent a reusable product decision, not a single local spacing tweak.
 
 ## Global CSS
 
-Use `packages/main/src/app/globals.css` for true global behavior such as resets, base document sizing, or framework-level defaults. Do not put component-specific styling there when `sx`, theme components, or a component-local wrapper can own it.
+There is no global stylesheet. `CssBaseline` (with `enableColorScheme`) in the root layout is the only
+global reset, and the theme owns document-wide defaults (font, colors, focus ring). Style components with
+`sx`, theme component overrides, or a wrapper component; long-form text goes inside `Prose`.
 
-Global CSS is appropriate for:
+## Light and Dark Schemes
 
-- `html`, `body`, and root layout sizing.
-- Font smoothing or base rendering behavior.
-- Intentional framework/global resets.
-
-Global CSS is not appropriate for:
-
-- Styling a one-off page section.
-- Reaching into an Elysium component because it lacks a slot or prop.
-- Adding broad selectors that can surprise unrelated routes.
+- Colors are CSS variables switched by a class on `<html>`; `InitColorSchemeScript` sets it before the
+  page shows. Use palette paths (`text.secondary`, `surface.alt`, `surface.link`, `primary.main`), which
+  follow the scheme, never hex values in components.
+- A server component cannot use `theme.applyStyles`; target dark mode with the
+  `.${darkSchemeClass} &` selector from `@/styles/staticTheme`.
+- Check every new color in both schemes; text needs 4.5:1 against its background.
 
 ## Review Checklist
 

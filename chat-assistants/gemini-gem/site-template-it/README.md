@@ -12,16 +12,17 @@ Generated. Re-run the exporter rather than editing these files by hand.
 
 | File | Skills | Words | KB |
 | --- | --- | --- | --- |
-| `js.md` | 8 | 9,328 | 66 |
-| `dev.md` | 6 | 4,955 | 36 |
+| `dev.md` | 7 | 11,796 | 89 |
+| `js.md` | 8 | 9,345 | 67 |
 
-**14 skills, 14,283 words** across 2 of 10 allowed knowledge files.
+**15 skills, 21,141 words** across 2 of 10 allowed knowledge files.
 
 ## Excluded, and why
 
 | Skill | Reason |
 | --- | --- |
 | `ref-sp-agents-adversarial-review` | domain agents is not in the requested domains |
+| `ref-sp-agents-clear-writing` | domain agents is not in the requested domains |
 | `ref-sp-agents-hooks` | domain agents is not in the requested domains |
 | `ref-sp-agents-instructions-authoring` | domain agents is not in the requested domains |
 | `ref-sp-agents-local-tasks` | domain agents is not in the requested domains |
@@ -37,6 +38,11 @@ Generated. Re-run the exporter rather than editing these files by hand.
 | `ref-sp-dev-github-dependabot` | dependency automation is out of scope |
 | `ref-sp-dev-package-management` | release metadata is out of scope |
 | `ref-sp-dev-semantic-versioning` | release numbering is out of scope |
+| `ref-sp-ux-accessibility` | domain ux is not in the requested domains |
+| `ref-sp-ux-design` | domain ux is not in the requested domains |
+| `ref-sp-web-seo` | domain web is not in the requested domains |
+| `ref-sp-web-seo-ai` | domain web is not in the requested domains |
+| `ref-sp-web-social-media` | domain web is not in the requested domains |
 | `tool-sp-commit` | prefix tool- is not exported |
 | `tool-sp-create-skill` | prefix tool- is not exported |
 | `tool-sp-handle-agents-local-tasks` | prefix tool- is not exported |
@@ -51,4 +57,4 @@ Generated. Re-run the exporter rather than editing these files by hand.
 
 - 10 knowledge files per Gem, 100 MB per file (<https://support.google.com/gemini/answer/14903178>).
 - Bundles are grouped by skill domain for retrieval coherence, not packed by size.
-- Output directory: `../swiftpost-site-template/chat-assistants/gemini-gem/site-template-it`.
+- Output directory: `chat-assistants/gemini-gem/site-template-it`.
