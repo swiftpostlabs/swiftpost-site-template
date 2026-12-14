@@ -24,7 +24,7 @@ interface Props {
 }
 
 /**
- * A simple stack layout with an optional footer sticked at the bottom.
+ * A full-height stack with an optional footer kept at the bottom.
  */
 const StackLayout: React.FC<Props> = ({ slots, slotProps, sx }) => {
   const MainContainer = slots?.mainContainer ?? Box;
@@ -33,12 +33,17 @@ const StackLayout: React.FC<Props> = ({ slots, slotProps, sx }) => {
   return (
     <Stack
       className={componentBaseName}
-      sx={[{ height: '100%', width: '100%' }, ...spreadSx(sx)]}
+      sx={[{ minHeight: '100vh', width: '100%' }, ...spreadSx(sx)]}
     >
       <MainContainer
         className={`${componentBaseName}-container`}
         sx={[
-          { height: '100%', width: '100%' },
+          {
+            flexGrow: 1,
+            display: 'flex',
+            flexDirection: 'column',
+            width: '100%',
+          },
           ...spreadSx(slotProps.mainContainer.sx),
         ]}
       >

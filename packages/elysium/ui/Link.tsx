@@ -1,47 +1,51 @@
 'use client';
 
-import BaseLink from '@swiftpost/elysium/ui/base/Link';
+import MUILink, { type LinkProps as MUILinkProps } from '@mui/material/Link';
 import NextLink from 'next/link';
-import type { SxProps } from '../ui/types';
-import { spreadSx } from '../utils/styles/sxProps';
 
-interface Props {
+interface Props extends Omit<MUILinkProps, 'component' | 'href'> {
   href: string;
-  children: React.ReactNode;
-  inheritStyle?: boolean;
+  /** Opens a full URL in a new tab, safely; site links stay in the tab and go through Next. */
   external?: boolean;
-  blank?: boolean;
-  sx?: SxProps;
+  /** Takes color and weight from the surrounding text. */
+  inheritStyle?: boolean;
 }
 
+const isSiteAddress = (href: string) =>
+  href.startsWith('/') && !href.startsWith('//');
+
+/**
+ * MUI's link, navigating through Next for site addresses, so the base path and prefetching apply. A client
+ * component: a server page cannot hand `NextLink` to MUI as its `component`, since a function does not cross
+ * to the client.
+ */
 const Link: React.FC<Props> = ({
   href,
-  children,
   external,
   inheritStyle,
-  blank,
-  sx,
+  ...otherProps
 }) => {
+  const styleProps =
+    inheritStyle === true ?
+      ({ color: 'inherit', fontWeight: 'inherit' } as const)
+    : {};
+  if (isSiteAddress(href) && external !== true) {
+    return (
+      <MUILink
+        component={NextLink}
+        href={href}
+        {...styleProps}
+        {...otherProps}
+      />
+    );
+  }
   return (
-    <BaseLink
+    <MUILink
       href={href}
-      {...(!external && { component: NextLink })}
-      {...(inheritStyle && {
-        color: 'inherit',
-        fontWeight: 'inherit',
-      })}
-      {...(blank && { target: '_blank' })}
-      sx={[
-        {
-          '&:hover': {
-            color: 'primary.light',
-          },
-        },
-        ...spreadSx(sx),
-      ]}
-    >
-      {children}
-    </BaseLink>
+      {...(external === true && { target: '_blank', rel: 'noopener' })}
+      {...styleProps}
+      {...otherProps}
+    />
   );
 };
 

@@ -3,6 +3,7 @@ import NextImage, {
   type ImageProps as NextImageProps,
 } from 'next/image';
 import { type ImgHTMLAttributes } from 'react';
+import { withBasePath } from '../utils/basePath';
 
 export type StaticImageData = NextStaticImageData;
 
@@ -32,10 +33,10 @@ export const isStaticImageData = (
 };
 
 const Image: React.FC<Props> = ({ source, alt, width, height, ...rest }) => {
-  // If src is a string and width or height are missing, fallback to <img>
+  // An address, or data without both sizes, renders a plain <img>, which Next does not prefix with the base path.
   if (!isStaticImageData(source)) {
-    const src = typeof source === 'string' ? source : source.src;
-    return <img src={src} alt={alt} {...rest} />;
+    const src = withBasePath(typeof source === 'string' ? source : source.src);
+    return <img src={src} alt={alt} width={width} height={height} {...rest} />;
   }
 
   // Otherwise, safely use Next.js Image

@@ -1,4 +1,3 @@
-import { type React } from 'next/dist/server/route-modules/app-page/vendored/rsc/entrypoints';
 import Stack, { type StackProps } from './base/Stack';
 import { type InferSlotsFromSlotProps } from './types';
 
@@ -8,7 +7,7 @@ interface SlotProps {
   container?: ContainerProps;
 }
 
-interface Props extends Exclude<StackProps, 'maxWidth' | 'width'> {
+interface Props extends Omit<StackProps, 'maxWidth' | 'width'> {
   contentMaxWidth: StackProps['maxWidth'];
   slotProps?: SlotProps;
   slots?: InferSlotsFromSlotProps<SlotProps>;
