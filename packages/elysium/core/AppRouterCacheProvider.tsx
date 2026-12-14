@@ -1,8 +1,8 @@
-import React from 'react';
+import type React from 'react';
 
 import {
   AppRouterCacheProvider as MUIAppRouterCacheProvider,
-  AppRouterCacheProviderProps,
+  type AppRouterCacheProviderProps,
 } from '@mui/material-nextjs/v15-appRouter';
 
 const AppRouterCacheProvider: React.FC<AppRouterCacheProviderProps> = ({

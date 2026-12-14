@@ -2,7 +2,7 @@
 
 import {
   ThemeProvider as MUIThemeProvider,
-  ThemeProviderProps,
+  type ThemeProviderProps,
 } from '@mui/material/styles';
 
 const ThemeProvider: React.FC<ThemeProviderProps> = ({ children, theme }) => {

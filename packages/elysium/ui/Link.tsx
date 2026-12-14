@@ -1,3 +1,5 @@
+'use client';
+
 import BaseLink from '@swiftpost/elysium/ui/base/Link';
 import NextLink from 'next/link';
 import type { SxProps } from '../ui/types';

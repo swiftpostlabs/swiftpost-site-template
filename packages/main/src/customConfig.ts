@@ -1,4 +1,4 @@
-import { CustomConfig } from './types';
+import { type CustomConfig } from './types';
 
 export const customConfig: CustomConfig = {
   author: {

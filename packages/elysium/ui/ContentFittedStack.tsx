@@ -1,6 +1,6 @@
-import { React } from 'next/dist/server/route-modules/app-page/vendored/rsc/entrypoints';
-import Stack, { StackProps } from './base/Stack';
-import { InferSlotsFromSlotProps } from './types';
+import { type React } from 'next/dist/server/route-modules/app-page/vendored/rsc/entrypoints';
+import Stack, { type StackProps } from './base/Stack';
+import { type InferSlotsFromSlotProps } from './types';
 
 type ContainerProps = StackProps;
 

@@ -1,7 +1,7 @@
 import { staticTheme } from '@/styles/staticTheme';
 import Stack from '@swiftpost/elysium/ui/base/Stack';
 import ContentFittedStack, {
-  ContentFittedStackProps,
+  type ContentFittedStackProps,
 } from '@swiftpost/elysium/ui/ContentFittedStack';
 import Logo from './Logo';
 import Menu from './Menu';

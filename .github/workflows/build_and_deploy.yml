@@ -36,6 +36,8 @@ jobs:
 
       - name: Build website
         run: yarn build
+        env:
+          SITE_BASE_PATH: /swiftpost-site-template
 
   deploy:
     name: Deploy
@@ -60,6 +62,8 @@ jobs:
 
       - name: Build website
         run: yarn build
+        env:
+          SITE_BASE_PATH: /swiftpost-site-template
 
       - name: Deploy
         uses: peaceiris/actions-gh-pages@v4

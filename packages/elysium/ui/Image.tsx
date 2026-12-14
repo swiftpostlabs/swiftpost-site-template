@@ -1,8 +1,8 @@
 import NextImage, {
-  StaticImageData as NextStaticImageData,
-  ImageProps as NextImageProps,
+  type StaticImageData as NextStaticImageData,
+  type ImageProps as NextImageProps,
 } from 'next/image';
-import { ImgHTMLAttributes } from 'react';
+import { type ImgHTMLAttributes } from 'react';
 
 export type StaticImageData = NextStaticImageData;
 

@@ -7,7 +7,7 @@ import TopBar from '@/components/TopBar';
 import ContentFittedStack from '@swiftpost/elysium/ui/ContentFittedStack';
 import Text from '@swiftpost/elysium/ui/base/Text';
 import Image from '@swiftpost/elysium/ui/Image';
-import { PostData } from '@/types';
+import { type PostData } from '@/types';
 
 const contentMaxWidth = staticTheme.breakpoints.values.lg;
 

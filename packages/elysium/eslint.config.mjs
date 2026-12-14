@@ -2,6 +2,4 @@
 
 import { eslintBaseConfig } from '@swiftpost/config/eslintBaseConfig.mjs';
 
-const eslintConfig = [...eslintBaseConfig];
-
-export default eslintConfig;
+export default eslintBaseConfig;
