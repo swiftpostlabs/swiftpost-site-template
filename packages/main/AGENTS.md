@@ -33,6 +33,9 @@ Derived sites change `src/content/`, the theme, and pages; components stay gener
   a page renders; never mark a page itself as client.
 - **No text in components.** Wording, paths and settings come from `src/content/`; a new page adds its
   entry (path, title, description) to `content/pages.ts` and its path to `app/sitemap.ts`.
+- **UI through elysium**: import components from `@swiftpost/elysium/ui/base/<Name>` and
+  `@swiftpost/elysium/ui/<Name>`, never from `@mui/material`; add a one-line alias in elysium when one
+  is missing. Icons come from `@mui/icons-material`.
 - **Links and images through elysium**: `Link`, `ButtonLink`, `CardLink`, `Image`. They add the base path;
   a raw `<a href="/...">`, MUI `Button href`, or `<img src="/...">` breaks on a site served from a sub-path.
 - **Colors from the theme**, never literals: palette paths such as `text.secondary`, `surface.alt`,

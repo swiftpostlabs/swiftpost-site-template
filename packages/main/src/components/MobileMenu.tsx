@@ -2,7 +2,7 @@
 
 import CloseIcon from '@mui/icons-material/Close';
 import MenuIcon from '@mui/icons-material/Menu';
-import Drawer from '@mui/material/Drawer';
+import Drawer from '@swiftpost/elysium/ui/base/Drawer';
 import IconButton from '@swiftpost/elysium/ui/base/IconButton';
 import Stack from '@swiftpost/elysium/ui/base/Stack';
 import ButtonLink from '@swiftpost/elysium/ui/ButtonLink';

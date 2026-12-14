@@ -1,5 +1,5 @@
-import CssBaseline from '@mui/material/CssBaseline';
-import InitColorSchemeScript from '@mui/material/InitColorSchemeScript';
+import CssBaseline from '@swiftpost/elysium/ui/base/CssBaseline';
+import InitColorSchemeScript from '@swiftpost/elysium/ui/base/InitColorSchemeScript';
 import AppRouterCacheProvider from '@swiftpost/elysium/core/AppRouterCacheProvider';
 import ThemeProvider from '@swiftpost/elysium/core/ThemeProvider';
 import type { Metadata } from 'next';

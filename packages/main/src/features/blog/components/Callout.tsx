@@ -1,5 +1,5 @@
 import Alert from '@swiftpost/elysium/ui/base/Alert';
-import AlertTitle from '@mui/material/AlertTitle';
+import AlertTitle from '@swiftpost/elysium/ui/base/AlertTitle';
 
 import type { CalloutType } from '@/features/blog/remarkCallouts';
 
