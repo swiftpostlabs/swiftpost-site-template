@@ -181,24 +181,23 @@ sx={{
 - Use `staticTheme` from `@/styles/staticTheme` for static app values that need to be available outside client-only theme callbacks.
 - Use Elysium theme exports from `@swiftpost/elysium/themes/gamut` or `@swiftpost/elysium/themes/gamut/static` when working inside the Elysium package.
 - Use spacing, palette, typography, and breakpoint tokens rather than repeating raw values.
-- Keep palette changes coordinated with `packages/main/src/styles/theme.ts` and `packages/elysium/themes/gamut` instead of scattering color literals.
+- Change colors in the theme (`packages/elysium/themes/gamut`, or a new theme built with `createSiteTheme`) instead of scattering color literals.
 - Add theme tokens only when they represent a reusable product decision, not a single local spacing tweak.
 
 ## Global CSS
 
-Use `packages/main/src/app/globals.css` for true global behavior such as resets, base document sizing, or framework-level defaults. Do not put component-specific styling there when `sx`, theme components, or a component-local wrapper can own it.
+There is no global stylesheet. `CssBaseline` (with `enableColorScheme`) in the root layout is the only
+global reset, and the theme owns document-wide defaults (font, colors, focus ring). Style components with
+`sx`, theme component overrides, or a wrapper component; long-form text goes inside `Prose`.
 
-Global CSS is appropriate for:
+## Light and Dark Schemes
 
-- `html`, `body`, and root layout sizing.
-- Font smoothing or base rendering behavior.
-- Intentional framework/global resets.
-
-Global CSS is not appropriate for:
-
-- Styling a one-off page section.
-- Reaching into an Elysium component because it lacks a slot or prop.
-- Adding broad selectors that can surprise unrelated routes.
+- Colors are CSS variables switched by a class on `<html>`; `InitColorSchemeScript` sets it before the
+  page shows. Use palette paths (`text.secondary`, `surface.alt`, `surface.link`, `primary.main`), which
+  follow the scheme, never hex values in components.
+- A server component cannot use `theme.applyStyles`; target dark mode with the
+  `.${darkSchemeClass} &` selector from `@/styles/staticTheme`.
+- Check every new color in both schemes; text needs 4.5:1 against its background.
 
 ## Review Checklist
 

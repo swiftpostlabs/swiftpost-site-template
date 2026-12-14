@@ -36,7 +36,9 @@ Document the SwiftPost-specific UI layer built in `@swiftpost/elysium`. Use this
 | Style utilities (`spreadSx`) | `@swiftpost/elysium/utils/styles/sxProps` |
 | Theme provider | `@swiftpost/elysium/core/ThemeProvider` |
 | Cache provider | `@swiftpost/elysium/core/AppRouterCacheProvider` |
-| Theme object / font | `@swiftpost/elysium/themes/gamut` |
+| Default theme | `@swiftpost/elysium/themes/gamut` |
+| Theme factory | `@swiftpost/elysium/themes/createSiteTheme` |
+| Base path helpers | `@swiftpost/elysium/utils/basePath` |
 | Static theme options | `@swiftpost/elysium/themes/gamut/static` |
 | Color tokens | `@swiftpost/elysium/colors/material` |
 | MUI Icons | `@mui/icons-material` |
@@ -47,9 +49,16 @@ Thin re-exports of MUI components. Import from `@swiftpost/elysium/ui/base/*`.
 
 | Component | MUI Source | Notes |
 |-----------|-----------|-------|
+| `Alert` | `@mui/material/Alert` | |
 | `Autocomplete` | `@mui/material/Autocomplete` | |
 | `Box` | `@mui/material/Box` | |
-| `Button` | `@mui/material/Button` | |
+| `Breadcrumbs` | `@mui/material/Breadcrumbs` | |
+| `Button` | `@mui/material/Button` | For navigation, use `ButtonLink`. |
+| `Card`, `CardContent`, `CardMedia` | `@mui/material/Card…` | For a clickable card, use `CardLink`. |
+| `Chip` | `@mui/material/Chip` | |
+| `Container`, `Divider`, `Grid`, `Paper` | `@mui/material/…` | |
+| `IconButton` | `@mui/material/IconButton` | |
+| `List`, `ListItem` | `@mui/material/List…` | |
 | `Checkbox` | `@mui/material/Checkbox` | |
 | `FormControl` | `@mui/material/FormControl` | |
 | `FormLabel` | `@mui/material/FormLabel` | |
@@ -74,13 +83,22 @@ import type { TextProps } from '@swiftpost/elysium/ui/base/Text';
 
 ## Enhanced Components
 
-### Link
+### Link, ButtonLink, CardLink
 
-`@swiftpost/elysium/ui/Link` integrates `next/link` with MUI styling. Use it for navigation instead of raw `next/link`.
+Client components that route site paths (`/about/`) through `next/link`, so the base path and prefetching
+apply, and open full URLs as plain links. `Link` takes `external` (new tab, `rel="noopener"`) and
+`inheritStyle`. A server page can render them, because the `component={NextLink}` hand-off happens inside
+the client component.
 
 ### Image
 
-`@swiftpost/elysium/ui/Image` wraps `next/image` and falls back to plain `<img>` for simple URL sources without dimensions.
+`@swiftpost/elysium/ui/Image` uses `next/image` for imported images and falls back to a plain `<img>` for
+address sources, adding the base path with `withBasePath`.
+
+### ColorModeMenu
+
+`@swiftpost/elysium/ui/ColorModeMenu` switches system, light and dark through MUI's `useColorScheme`. Pass
+`labels` for another language. Needs a theme from `createSiteTheme`.
 
 ### ContentFittedStack
 
@@ -94,8 +112,13 @@ import type { TextProps } from '@swiftpost/elysium/ui/base/Text';
 
 - `@swiftpost/elysium/core/AppRouterCacheProvider` wraps the MUI Emotion cache for App Router.
 - `@swiftpost/elysium/core/ThemeProvider` is the client wrapper around the theme.
-- `@swiftpost/elysium/themes/gamut` exports the runtime theme and font.
-- `@swiftpost/elysium/themes/gamut/static` exports SSR-safe theme values.
+- `@swiftpost/elysium/themes/createSiteTheme` builds a theme from static options and light and dark
+  `SchemeColors`, as CSS variables with a `surface` palette (`alt`, `footer`, `footerText`,
+  `footerLink`, `link`), a focus ring, flat buttons, and accent text in the link color.
+- `@swiftpost/elysium/themes/gamut` exports Gamut, the default theme: giordytech's colors with
+  Neve-like shapes and a system font.
+- `@swiftpost/elysium/themes/gamut/static` exports SSR-safe values: `staticThemeOptions`,
+  `containerMaxWidth`, `colorSchemeAttribute`, `darkSchemeClass`.
 
 ## Elysium-Specific Styling Helpers
 

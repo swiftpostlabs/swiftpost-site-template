@@ -25,7 +25,7 @@ Clarify the role of `packages/config` as the shared tooling package for linting 
 
 `packages/config` owns reusable lint and TypeScript configuration for the monorepo.
 
-- Keep shared ESLint config in `eslint.config.mjs` and `eslintBaseConfig.mjs`.
+- Keep shared ESLint config in `eslint.config.mjs` and `eslintBaseConfig.mjs` (ESLint 10; Prettier runs as a lint rule with its options there, so there is no `.prettierrc`).
 - Keep shared TS defaults in `tsconfig.json` and `tsconfigBase.json`.
 - Do not put app logic, UI code, or Next.js page behavior in this package.
 

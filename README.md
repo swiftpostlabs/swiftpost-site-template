@@ -21,13 +21,13 @@ You may choose to install Git on your machine, or use GitHub Desktop for a more 
 
 ### Node (for local development)
 
-Node 22 or higher (available on path), using `nvm` is recommended but not required.
+Node 24 (see `.nvmrc`) and Yarn 1, available on path. Using `nvm` is recommended but not required.
 
 - [Windows node setup guide](https://learn.microsoft.com/en-us/windows/dev-environment/javascript/nodejs-on-windows)
 
 ## Getting Started on local
 
-First, install the packages with `yarn`, then run the development server:
+Install the packages with `yarn`, then run the development server:
 
 ```bash
 yarn dev
@@ -35,13 +35,32 @@ yarn dev
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## What you get
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- **Pages**: home, about, contact (a form that opens the visitor's email program), projects list and
+  detail, blog list and post, privacy and terms, coming soon, 404; plus a sitemap, robots file and RSS
+  feed.
+- **Sections** to build new pages: hero, full-width bands, feature and card grids, page header with
+  breadcrumbs, contact band.
+- **An MDX blog**: write posts in Markdown with tables, task lists, footnotes, `:::` callouts and
+  collapsible sections, series and drafts. The sample post `Writing posts in MDX` shows everything.
+- **Light and dark themes** with a switcher and accessible contrast.
+- **An optional cookie notice**, off until you add analytics.
+
+## Making it yours
+
+1. Edit `packages/main/src/content/site.ts`: name, address, language, contacts, social links.
+2. Edit the page texts in `packages/main/src/content/` (`pages.ts`, `home.ts`, `about.ts`,
+   `projects.ts`) and the legal texts in `content/legal/`.
+3. Write posts in `packages/main/src/content/blog/`, one `.mdx` file each.
+4. Change colors in `packages/elysium/themes/gamut/index.ts`, or make a new theme with
+   `createSiteTheme`.
 
 ## Deploy on GitHub Pages
 
-The CI of this project already contains the needed setup to deploy it on GitHub Pages.
+The CI of this project builds and deploys the site to GitHub Pages on every push to `main`. A GitHub
+project site is served from a sub-path (`https://user.github.io/repo-name/`): set `SITE_BASE_PATH` in
+`.github/workflows/build_and_deploy.yml` to `/repo-name`, or remove it for a site at a domain's root.
 
 ## Known issues
 
@@ -63,8 +82,9 @@ However, for the first setup, you my need to follow [these additional steps](htt
 
 ### Issues with subpath (broken assets)
 
-If your website is for a GitHub project, you may need to configure the base path in the `next.config.js` file.
-For example, for this project it is `basePath: '/swiftpost-next-static-template'`.
+If pages load without styles or links lead to 404s, the base path is wrong: check `SITE_BASE_PATH` in the
+deploy workflow. In Git Bash on Windows, set it from PowerShell or cmd instead, because Git Bash rewrites
+`/repo-name` into a Windows path.
 
 ---
 
@@ -106,14 +126,14 @@ To learn more about GitHub Pages, take a look at the following resources:
 
 ## TODO
 
-- [ ] Create a minimal functioning blog template (header, footer, menu, main page, article pages, about, contact)
-- [ ] Add markdown support in blog posts
+- [x] Create a minimal functioning blog template (header, footer, menu, main page, article pages, about, contact)
+- [x] Add markdown support in blog posts
 - [ ] Create a setup script for easy adoption (e.g. set base path, set this repo as upstream)
-- [ ] Sitemap generation, robots, SEO improvements
+- [x] Sitemap generation, robots, SEO improvements
 - [ ] Additional easy customization options (e.g. custom colors, fonts, etc.) without changing the theme
 - [ ] Add documentation on how to use components and themes
 - [ ] Add documentation on how to extend components and themes
-- [ ] Add GA optional tracking, GDPR and cookie consent
+- [ ] Add GA optional tracking (the GDPR cookie notice is ready, off by default)
 - [ ] Add support for other languages
 - [ ] Add gallery component
 - [ ] Add carousel component

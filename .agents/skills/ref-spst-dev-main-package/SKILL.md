@@ -31,16 +31,21 @@ Clarify the role of `packages/main` as the deployed Next.js app package. Use thi
 
 ## Main Entry Points
 
-- `src/app/` for App Router pages and layouts.
-- `src/components/` for shared app-level presentational components.
-- `src/templates/` for reusable page templates.
-- `src/styles/` for app-local theme wrappers like `staticTheme`.
-- `next.config.ts` for static export and app deployment settings.
+- `src/app/` for App Router pages, the root layout, `sitemap.ts`, `robots.ts` and the RSS feed.
+- `src/content/` for every word and setting the site shows (`site.ts`, `pages.ts`, page texts, projects,
+  blog posts, legal MDX).
+- `src/components/` for generic sections and frame pieces.
+- `src/templates/` for page templates (`PageTemplate`, `BlogPostTemplate`, `LegalPageTemplate`).
+- `src/features/` for domain logic (`blog`, `projects`, `legal`).
+- `src/lib/metadata.ts` for page metadata.
+- `src/styles/` for re-exports of the elysium theme like `staticTheme`.
+- `next.config.ts` for static export and the base path.
 
 ## Package-Specific Notes
 
 - The app depends on `@swiftpost/elysium` for UI and `@swiftpost/config` for tooling.
-- `next.config.ts` sets `output: 'export'` and a production `basePath` for deployment.
+- `next.config.ts` sets `output: 'export'`, `trailingSlash`, and the base path from `SITE_BASE_PATH`.
+- `packages/main/AGENTS.md` lists the folders and the package's rules in detail.
 - Prefer thin route entry points and keep reusable UI logic out of the route file when possible.
 
 For framework-wide rules that can apply to other Next.js projects, see the shared `ref-sp-js-next` skill. For this repo's structure, see the `ref-spst-dev-site-architecture` skill.

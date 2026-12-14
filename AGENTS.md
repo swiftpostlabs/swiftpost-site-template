@@ -1,7 +1,8 @@
 # SwiftPost Site Template - Agent Guide
 
-A TypeScript/React monorepo for static websites: Next.js (static export), MUI 7, and Turborepo.
-Derived sites copy it and change content, theme, and pages.
+A TypeScript/React monorepo for static websites: Next.js 16 (static export), React 19, MUI 7,
+TypeScript 6, ESLint 10, and Turborepo, on Node 24 and Yarn 1. Derived sites copy it and change
+content, theme, and pages.
 
 This root `AGENTS.md` is the only instruction file. Claude Code, Codex, Copilot, and Gemini (through
 `.gemini/settings.json`) read it natively; never add a `CLAUDE.md`, `GEMINI.md`, or
@@ -71,11 +72,29 @@ needs. `ref-sp-agents-verification-discipline` owns the full method; the always-
 
 | Folder | What it holds | Before editing, read |
 |--------|---------------|----------------------|
-| `packages/main/` | The site: routes, sections, templates, content, blog | `packages/main/AGENTS.md` |
-| `packages/elysium/` | Reusable UI library (theme, layouts, base components) | `packages/elysium/AGENTS.md` |
+| `packages/main/` | The site: routes, sections, templates, features | `packages/main/AGENTS.md` |
+| `packages/main/src/content/` | All site text and settings, blog posts, legal text | `packages/main/src/content/AGENTS.md` |
+| `packages/main/src/features/blog/` | The MDX blog engine | `packages/main/src/features/blog/AGENTS.md` |
+| `packages/elysium/` | Reusable UI library: theme, layouts, Next-aware links | `packages/elysium/AGENTS.md` |
 | `packages/config/` | Shared ESLint and TypeScript bases | `packages/config/AGENTS.md` |
 | `scripts/` | Repo maintenance scripts run with Node | `scripts/AGENTS.md` |
 | `chat-assistants/` | Gemini Gem setups for editing a site without an agent | its `README.md` |
+
+## What the Template Offers
+
+- **Pages**: home (hero, features, recent projects, latest posts, contact band), about, contact
+  (mailto request form and direct contacts), projects list and detail, blog list and post, privacy
+  and terms (MDX), coming soon, 404; plus `sitemap.xml`, `robots.txt`, an RSS feed, and per-page
+  metadata with canonical addresses and share previews.
+- **Sections** for new pages: `Section` bands, `Hero`, `FeatureGrid`, `CardGrid`, `PageHeader`, `Prose`,
+  `ContactBand`, `ContactLines`, `RequestForm`; `PageTemplate` in `fitted` and `bands` variants.
+- **MDX blog**: posts in `src/content/blog/` with YAML front matter, GitHub-flavored Markdown, `:::`
+  callouts and collapsible sections, series, drafts, and site components inside posts.
+- **Theme**: Gamut (giordytech's colors, Neve-like shapes) with light and dark schemes, a color-mode
+  menu, and accessible contrast; new themes come from `createSiteTheme`.
+- **Content-driven**: every word and setting is in `src/content/`, including feature switches such as
+  the cookie notice (off until a site adds tracking).
+- **Static hosting anywhere**: the base path comes from `SITE_BASE_PATH`; CI deploys to GitHub Pages.
 
 ## Project Skills
 
@@ -94,7 +113,7 @@ never be edited in place. This repo's own skills use the `spst` prefix and are c
 | `ref-spst-dev-main-package` | Working in `packages/main` |
 | `ref-spst-dev-config-package` | Changing shared lint or TypeScript defaults |
 | `ref-spst-dev-code-conventions` | Writing or reviewing TypeScript and React code |
-| `ref-spst-js-next` | Pages, static-export routing, MDX blog, Next.js config |
+| `ref-spst-js-next` | Pages, static-export routing, metadata, MDX, Next.js config |
 | `tool-spst-adopt-template` | Porting this template's setup into another repo |
 
 **Shared skills** most relevant here: `ref-sp-agents-mr-wolf-persona`,

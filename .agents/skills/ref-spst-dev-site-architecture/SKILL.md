@@ -37,7 +37,7 @@ For Next.js-specific constraints and page patterns, see the **ref-spst-js-next**
 |---------|------|---------|
 | `@swiftpost/config` | `packages/config/` | Shared ESLint and TypeScript configs |
 | `@swiftpost/elysium` | `packages/elysium/` | Internal UI library — thin MUI 7 wrappers + enhanced components |
-| `@swiftpost/main` | `packages/main/` | Next.js 15 app (static export, App Router, Turbopack) |
+| `@swiftpost/main` | `packages/main/` | Next.js 16 app (static export, App Router) |
 
 ## Local Agent Workspaces
 
@@ -55,36 +55,26 @@ This repository follows the portable `.agents/` layout directly, so no path tran
 
 ```
 src/
-├── app/                          # Next.js App Router pages
-│   ├── page.tsx                  # Home page
-│   ├── layout.tsx                # Root layout
-│   ├── globals.css               # Global styles
-│   └── <route>/                  # Additional routes
-│       ├── page.tsx              # Thin server component (metadata)
-│       └── ClientWrapper.tsx     # 'use client' boundary
-├── components/                   # Shared layout/presentational components
-│   ├── Footer.tsx
-│   ├── Header.tsx
-│   ├── Logo.tsx
-│   ├── Menu.tsx
-│   └── TopBar.tsx
-├── features/                     # Domain feature modules (feature-first)
-│   └── <feature-name>/
-│       ├── index.ts              # Barrel file — re-exports public API
-│       ├── types.ts              # Zod schemas + inferred TS types
-│       ├── constants.ts          # Default data, config values
-│       ├── hooks/                # Feature-specific hooks
-│       ├── components/           # Feature-specific UI components
-│       ├── services/             # Data access / business logic
-│       └── utils/                # Feature-specific helpers
-├── styles/                       # Theme configuration
-│   ├── theme.ts
-│   └── staticTheme.ts
-├── templates/                    # Page layout templates
-│   ├── SimplePageTemplate.tsx
-│   └── BlogPostTemplate.tsx
-├── customConfig.ts
-└── types.ts                      # Shared types (only if truly cross-feature)
+├── app/                          # Routes: server pages exporting metadata
+│   ├── layout.tsx                # Theme, color-scheme script, cookie notice
+│   ├── page.tsx                  # Home, built from Section bands
+│   ├── <route>/page.tsx          # about, contact, privacy, terms, construction
+│   ├── projects/[slug]/page.tsx  # Static params from content/projects.ts
+│   ├── blog/[slug]/page.tsx      # Static params from content/blog/*.mdx
+│   ├── blog/feed.xml/route.ts    # RSS, force-static
+│   ├── not-found.tsx, sitemap.ts, robots.ts
+├── content/                      # All text and settings (see its AGENTS.md)
+│   ├── site.ts, pages.ts, home.ts, about.ts, projects.ts
+│   ├── blog/*.mdx
+│   └── legal/*.mdx
+├── components/                   # Generic sections and frame pieces
+├── features/                     # Domain modules
+│   ├── blog/                     # Posts, MDX rendering, callouts
+│   ├── projects/
+│   └── legal/
+├── lib/metadata.ts               # pageMetadata, absoluteUrl
+├── styles/                       # Re-exports of the elysium theme
+└── templates/                    # PageTemplate, BlogPostTemplate, LegalPageTemplate
 ```
 
 ## Modularity & Feature Isolation
@@ -104,7 +94,7 @@ Domain logic lives in `packages/main/src/features/<feature-name>/`. Features are
 ```
 features/<feature-name>/
 ├── index.ts              # Barrel — re-exports the feature's public API
-├── types.ts              # Zod schemas + inferred TS types
+├── types.ts              # Types, and validation where data enters
 ├── constants.ts          # Config values, defaults
 ├── hooks/
 │   ├── index.ts          # Barrel for hooks
@@ -126,7 +116,7 @@ features/<feature-name>/
 - **Self-contained:** Features must not import from other features. Shared logic goes in `src/components/` or a shared utility.
 - **No business logic in components:** `src/components/` is presentation-only. Domain logic stays in `src/features/`.
 - **Services are plain objects:** Use object singletons with async methods, not classes.
-- **Zod for domain models:** Define schemas in `types.ts`, derive TS types with `z.infer<>`.
+- **Validate data where it enters:** content files are typed; files read at build time (blog front matter) are checked and fail the build with the file name.
 
 ## Composition Guidelines
 
@@ -164,7 +154,9 @@ Do not guess import paths. Adhere strictly to these conventions:
 |----------|-------|-----|
 | New domain feature | `src/features/<name>/` | Feature-first isolation |
 | Shared layout component | `src/components/` | Presentation-only, cross-feature |
-| New route/page | `src/app/<route>/page.tsx` + `ClientWrapper.tsx` | App Router convention |
+| New route/page | `src/app/<route>/page.tsx`, its text in `src/content/` | Server page, content-driven |
+| Page text or settings | `src/content/` | Components hold no text |
+| Blog post | `src/content/blog/<slug>.mdx` | Read at build time |
 | Page template | `src/templates/` | Reusable page layouts |
 | Theme config | `src/styles/` | Centralized theming |
 | Cross-feature types | `src/types.ts` | Only if genuinely shared |
