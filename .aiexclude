@@ -1,6 +1,6 @@
 # ==============================================================================
 # AI EXCLUSION FILE
-# Generated from .ai-policy.json
+# Generated from .agents/config.json
 # Protected files are sensitive; excluded files are mostly noise or generated output.
 # ==============================================================================
 
@@ -27,6 +27,4 @@ tmp/
 temp/
 logs/
 .turbo/
-.agents/playground/
-.agents/tasks/
-.agents/retro/
+.agents/local/

@@ -41,13 +41,13 @@ For Next.js-specific constraints and page patterns, see the **ref-spst-js-next**
 
 ## Local Agent Workspaces
 
-The `.agents/playground/`, `.agents/tasks/`, and `.agents/retro/` directories are local-only agent workspaces. They are ignored by Git and excluded from AI context through `.ai-policy.json`. Each keeps a committed placeholder `.gitignore` so the directory survives a clone.
+`.agents/local/` holds the local-only agent workspaces. It is ignored by Git and excluded from AI context through the `policy` section of `.agents/config.json`.
 
 | Path | Purpose | Rule |
 |------|---------|------|
-| `.agents/playground/` | Temporary helper scripts, scratch files, generated local artifacts, and other short-lived agent work. | Do not put committed source, durable documentation, or secrets here. Promote anything reusable into the proper package, script, doc, or skill. |
-| `.agents/tasks/` | Local task tracking, backlog notes, task briefs, validation notes, and temporary planning artifacts. | Keep it local and current. Promote durable decisions into committed docs or skills instead of relying on ignored notes. See `ref-sp-agents-local-tasks` for the lifecycle. |
-| `.agents/retro/` | Retrospectives captured at the end of substantial work. | Read past retros before similar work. See `ref-sp-agents-retro` for the format. |
+| `.agents/local/playground/` | Temporary helper scripts, scratch files, generated local artifacts, and other short-lived agent work. | Do not put committed source, durable documentation, or secrets here. Promote anything reusable into the proper package, script, doc, or skill. |
+| `.agents/local/tasks/` | Local task tracking, backlog notes, task briefs, validation notes, and temporary planning artifacts. | Keep it local and current. Promote durable decisions into committed docs or skills instead of relying on ignored notes. See `ref-sp-agents-local-tasks` for the lifecycle. |
+| `.agents/local/retro/` | Retrospectives captured at the end of substantial work. | Read past retros before similar work. See `ref-sp-agents-retro` for the format. |
 
 This repository follows the portable `.agents/` layout directly, so no path translation is needed when a shared skill refers to it.
 

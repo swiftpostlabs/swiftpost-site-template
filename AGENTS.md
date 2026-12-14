@@ -1,8 +1,13 @@
 # SwiftPost Site Template - Agent Guide
 
-This is a TypeScript/React monorepo using Next.js 15 (static export), MUI 7, and Turborepo.
+A TypeScript/React monorepo for static websites: Next.js (static export), MUI 7, and Turborepo.
+Derived sites copy it and change content, theme, and pages.
 
-This root `AGENTS.md` is the source of truth for repo guidance. `.github/copilot-instructions.md`, `GEMINI.md`, and `.claude/CLAUDE.md` are thin bridges that route back here. Keep always-on rules and routing in this file; keep domain-specific detail in the skills under `.agents/skills/`.
+This root `AGENTS.md` is the only instruction file. Claude Code, Codex, Copilot, and Gemini (through
+`.gemini/settings.json`) read it natively; never add a `CLAUDE.md`, `GEMINI.md`, or
+`.github/copilot-instructions.md`, because a `CLAUDE.md` makes Claude Code read it instead of this
+file. Folders with their own rules have a nested `AGENTS.md`, listed under Areas below: read every
+`AGENTS.md` from the root down to the folder you change. Domain detail lives in `.agents/skills/`.
 
 ## Personality
 
@@ -62,216 +67,107 @@ needs. `ref-sp-agents-verification-discipline` owns the full method; the always-
 - Never change a stated position on assertion alone. Re-verify both positions instead.
 - When nothing can settle a claim, mark it an explicit assumption at low stakes; at high stakes, stop and state what was checked, what is unknown, and what would settle it.
 
+## Areas
+
+| Folder | What it holds | Before editing, read |
+|--------|---------------|----------------------|
+| `packages/main/` | The site: routes, sections, templates, content, blog | `packages/main/AGENTS.md` |
+| `packages/elysium/` | Reusable UI library (theme, layouts, base components) | `packages/elysium/AGENTS.md` |
+| `packages/config/` | Shared ESLint and TypeScript bases | `packages/config/AGENTS.md` |
+| `scripts/` | Repo maintenance scripts run with Node | `scripts/AGENTS.md` |
+| `chat-assistants/` | Gemini Gem setups for editing a site without an agent | its `README.md` |
+
 ## Project Skills
 
-All project skills live in `.agents/skills/` and load based on context and trigger phrases. Read each
-entry's `Use when` line to pick the skill for the problem at hand.
+All skills live in `.agents/skills/`. Shared skills (`sp` prefix) are synced from the
+`agentic-tools` package as links, declared in `.agents/config.json` (`skills.sources`), and must
+never be edited in place. This repo's own skills use the `spst` prefix and are committed; never reuse
+`sp` for a local skill (`ref-sp-agents-shareable-skills`). Pick a skill by its `description`.
 
-Skill names follow the sharing-spec grammar `ref-<owner-prefix>-<domain>-<topic>` and
-`tool-<owner-prefix>-<verb>-<topic>`. Shared skills use the `sp` prefix and are synced from the
-installed `agentic-tools` package as symlinks, declared in `.agents/skills.json`; this repo's own
-skills use `spst` and are committed here. Because both live in the same directory, never reuse the
-`sp` prefix for a local skill — see `ref-sp-agents-shareable-skills`.
+**Local skills** (committed here):
 
-**Shared skills from `agentic-tools`** (synced — never edit in place):
+| Skill | Use when |
+|-------|----------|
+| `ref-spst-dev-site-architecture` | Designing features or deciding where code goes |
+| `ref-spst-js-styling` | Building UI, Slots/SlotProps, responsive layout, `sx` |
+| `ref-spst-js-elysium` | Working with Elysium components, imports, theming |
+| `ref-spst-dev-main-package` | Working in `packages/main` |
+| `ref-spst-dev-config-package` | Changing shared lint or TypeScript defaults |
+| `ref-spst-dev-code-conventions` | Writing or reviewing TypeScript and React code |
+| `ref-spst-js-next` | Pages, static-export routing, MDX blog, Next.js config |
+| `tool-spst-adopt-template` | Porting this template's setup into another repo |
 
-**`ref-sp-agents-adversarial-review`** — Review by a reviewer structurally separated from the author
-- Use when: deciding whether a change is safe to accept, or checking code against the repo's own skills
-
-**`ref-sp-agents-hooks`** — Agent lifecycle hooks across Claude, Copilot CLI, VS Code, and Gemini
-- Use when: creating or editing a hook, choosing a lifecycle event, or debugging why a hook does not fire
-
-**`ref-sp-agents-instructions-authoring`** — Multi-provider agent instruction structure
-- Use when: updating this file or the Copilot, Gemini, and Claude bridges
-
-**`ref-sp-agents-local-tasks`** — Local backlog and task-note workflow
-- Use when: reading or updating local task tracking under `.agents/tasks/`
-
-**`ref-sp-agents-mr-wolf-persona`** — Agent voice and escalation stance
-- Use when: starting work, delivering unwelcome feedback, or refreshing the Personality block above
-
-**`ref-sp-agents-retro`** — Retrospective notes after substantial work
-- Use when: recording what went well or wrong under `.agents/retro/`, or reading past retros before similar work
-
-**`ref-sp-agents-security`** — Agent security policy, protected files, exclusion sync, multi-client enforcement
-- Use when: changing `.ai-policy.json`, generated restriction files, sync behavior, or protected/excluded file policy
-
-**`ref-sp-agents-shareable-skills`** — Skill naming grammar, domain registry, visibility tiers, dependencies
-- Use when: naming or renaming a skill, setting owner/domain/visibility, or validating a skill for export
-
-**`ref-sp-agents-skills-authoring`** — Skill authoring standards
-- Use when: creating or maintaining skills
-
-**`ref-sp-agents-verification-discipline`** — Verification routing, calibration, and explicit abstention
-- Use when: acting on an unverified claim, choosing between root causes, or calibrating stated confidence
-
-**`ref-sp-dev-coding-patterns`** — Portable coding defaults
-- Use when: choosing naming, typing, comments, CLI ergonomics, or testing posture
-
-**`ref-sp-dev-docs-authoring`** — README and documentation authoring
-- Use when: writing or restructuring docs and examples
-
-**`ref-sp-dev-git-commits`** — Commit grouping and message guidance
-- Use when: creating focused commits or deciding commit boundaries
-
-**`ref-sp-dev-github-actions-ci`** — GitHub Actions CI guidance
-- Use when: creating or reviewing workflows
-
-**`ref-sp-dev-github-dependabot`** — Dependabot configuration guidance
-- Use when: tuning dependency update configuration
-
-**`ref-sp-dev-package-management`** — Version sync across manifests and changelog workflow
-- Use when: coordinating versions across manifests or defining a release and changelog workflow
-
-**`ref-sp-dev-projects-architecture`** — Portable feature and repository architecture
-- Use when: deciding where code should live or splitting features
-
-**`ref-sp-dev-semantic-versioning`** — Release numbering and dependency ranges
-- Use when: choosing a version bump, or setting npm ranges and dependency fields
-
-**`ref-sp-js-javascript`** — Plain JavaScript with JSDoc guidance
-- Use when: writing scripts or JS modules without TypeScript compilation
-
-**`ref-sp-js-next`** — Portable Next.js App Router guidance
-- Use when: creating routes, layouts, and Next-specific boundaries
-
-**`ref-sp-js-next-template`** — App-level React/Next guidance
-- Use when: shaping whole-app React/Next structure or stack decisions
-
-**`ref-sp-js-react`** — React component and hook guidance
-- Use when: writing or reviewing React components
-
-**`ref-sp-js-typescript`** — TypeScript typing and runtime-boundary guidance
-- Use when: writing or reviewing strict TypeScript code
-
-**`tool-sp-commit`** — Focused commit workflow
-- Use when: staging and committing changed files
-
-**`tool-sp-create-skill`** — Guided new-skill scaffold
-- Use when: adding a new skill or turning repeated guidance into one
-
-**`tool-sp-handle-agents-local-tasks`** — Work through the local task backlog
-- Use when: processing `.agents/tasks/TODO.md` and the tracked task folders
-
-**`tool-sp-maintain-agents-instructions`** — Refresh agent instruction files
-- Use when: this file or the bridges may be stale after skill or workflow changes
-
-**`tool-sp-maintain-skills`** — Refresh and consolidate project skills
-- Use when: skills may be outdated or duplicated
-
-**`tool-sp-make-skill-shareable`** — Review and set a skill's shareability metadata
-- Use when: a skill lacks sharing metadata, or its portability is unclear
-
-**`tool-sp-run-adversarial-review`** — Run an adversarial review of a change
-- Use when: a separate agent should red-team code, skills, security, or end-to-end behavior
-
-**`tool-sp-setup-agent-repo`** — Audit and wire the repo's agent baseline
-- Use when: checking or fixing the `.agents/` workspaces, this file, the bridges, or client wiring
-
-**SwiftPost-specific local skills** (committed in this repo):
-
-**`ref-spst-dev-site-architecture`** — Template architecture and package boundaries
-- Use when: designing features, structuring components, or deciding where code goes
-
-**`ref-spst-js-styling`** — Styling, Slots/SlotProps, responsive layout, and `sx` guidance
-- Use when: building UI, shaping reusable styling APIs, or working with Elysium/MUI `sx` styles
-
-**`ref-spst-js-elysium`** — Elysium package reference
-- Use when: working with Elysium components, import paths, wrappers, or theming helpers
-
-**`ref-spst-dev-main-package`** — Main app package overview
-- Use when: working in `packages/main` or deciding whether logic belongs in the app package
-
-**`ref-spst-dev-config-package`** — Shared config package overview
-- Use when: editing `packages/config` or changing shared tooling defaults
-
-**`ref-spst-dev-code-conventions`** — TypeScript and React code quality standards
-- Use when: creating components, writing hooks, or reviewing TypeScript code
-
-**`ref-spst-js-next`** — Template-specific Next.js conventions
-- Use when: creating pages, working with static-export routing, or configuring Next.js
-
-**`tool-spst-adopt-template`** — Adopt this template elsewhere
-- Use when: porting this template's skills, setup, or AI-safety tooling into another repo
+**Shared skills** most relevant here: `ref-sp-agents-mr-wolf-persona`,
+`ref-sp-agents-verification-discipline`, `ref-sp-agents-instructions-authoring`,
+`ref-sp-agents-security`, `ref-sp-agents-local-tasks`, `ref-sp-agents-retro`,
+`ref-sp-dev-git-commits`, `tool-sp-commit`, `ref-sp-js-next`, `ref-sp-js-next-template`,
+`ref-sp-js-react`, `ref-sp-js-typescript`, `ref-sp-ux-design`, `ref-sp-ux-accessibility`,
+`ref-sp-web-seo`, `ref-sp-web-seo-ai`, `tool-sp-setup-agent-repo` (audit this setup), and
+`tool-sp-maintain-skills`. The full list is in `.agents/config.json`.
 
 ## Workflow
 
 1. **Start**: pull latest changes and rebase.
-2. **Setup**: run `yarn install`. If it hangs with network errors, retry with `yarn install --network-timeout 100000`.
-3. **Implement**: follow the owning skill for the area being touched.
-4. **Validate**: run `yarn lint:ci && yarn typecheck:ci`, filtered to the changed files so unrelated noise does not hide a regression.
+2. **Setup**: run `yarn install`; it also syncs skills and links `.claude/skills`. If it hangs with
+   network errors, retry with `yarn install --network-timeout 100000`.
+3. **Implement**: follow the nested `AGENTS.md` and the owning skill for the area being touched.
+4. **Validate**: run `yarn lint:ci && yarn typecheck:ci`, filtered to the changed files so unrelated
+   noise does not hide a regression; run `yarn build` when routes, content, or config changed.
 5. **Commit**: small, focused commits, only after validation passes.
-6. **Reflect**: review what happened, identify corrections and durable lessons, and decide whether a skill or instruction should be updated. Summarize the result and ask before updating. If yes, update the skill using `ref-sp-agents-skills-authoring`, then suggest a maintenance pass with `tool-sp-maintain-skills`.
+6. **Reflect**: review what happened, identify corrections and durable lessons, and decide whether a
+   skill or instruction should be updated. Summarize the result and ask before updating.
 
 Run steps 3–5 as a loop, not a phase: one item at a time — edit, validate, commit — before the next.
 
 ## Local Agent Workspaces
 
-Local, per-developer agent state lives under `.agents/`. All three are gitignored and listed in
-`.ai-policy.json` `excludedFiles`; each keeps a committed placeholder `.gitignore` so the directory
-survives a clone.
+Per-developer agent state lives under `.agents/local/`, which is gitignored and excluded from AI
+context.
 
 | Path | Purpose |
 |------|---------|
-| `.agents/playground/` | Temporary helper scripts, scratch files, and generated local artifacts. |
-| `.agents/tasks/` | Local task tracking, backlog notes, task briefs, and planning artifacts. See `ref-sp-agents-local-tasks`. |
-| `.agents/retro/` | Retrospectives captured after substantial work. See `ref-sp-agents-retro`. |
+| `.agents/local/playground/` | Temporary helper scripts, scratch files, and generated local artifacts. |
+| `.agents/local/tasks/` | Local task tracking and planning. See `ref-sp-agents-local-tasks`. |
+| `.agents/local/retro/` | Retrospectives captured after substantial work. See `ref-sp-agents-retro`. |
 
-Do not put committed source, durable documentation, or secrets in them. Promote anything reusable
-into the proper package, script, doc, or skill.
+Do not put committed source, durable documentation, or secrets in them.
 
 For AI-assisted terminal runs, prefer the `:ci` variants of Turbo tasks — `--ui stream` avoids the
 interactive TUI and produces clean captured output.
 
 ## Quick Commands
 
-- `yarn dev` — Start Next.js dev server (Turbopack)
-- `yarn build` — Production build (static export)
-- `yarn lint` — ESLint check (all packages via Turbo)
-- `yarn lint:ci` — ESLint check in stream mode for CI and AI terminal use
-- `yarn lint:fix` — Auto-fix lint issues in stream mode
-- `yarn typecheck` — TypeScript type-check (all packages)
-- `yarn typecheck:ci` — TypeScript type-check in stream mode for CI and AI terminal use
-- `yarn sync:skills` — Sync shared skills declared in `.agents/skills.json` from the installed `agentic-tools` package
+- `yarn dev` — Start the Next.js dev server
+- `yarn build` — Production build (static export to `packages/main/out`)
+- `yarn lint:ci` / `yarn lint:fix` — ESLint check / auto-fix, in stream mode
+- `yarn typecheck:ci` — TypeScript type-check of all packages and `scripts/`, in stream mode
+- `yarn sync:skills` — Sync shared skills declared in `.agents/config.json`
 - `yarn upgrade:agentic-tools` — Refresh the Git-installed `agentic-tools` dependency
-- `yarn sync:ai-policy` — Regenerate AI config outputs from `.ai-policy.json`
-- `yarn sync:ai-policy:import-vscode` — Import current VS Code approvals into the policy, then resync
+- `yarn policy:sync` — Regenerate AI client files from the `policy` section of `.agents/config.json`
+- `yarn policy:check` — Fail when the generated AI client files drifted from the policy
+- `yarn policy:import-vscode` — Import current VS Code approvals into the policy, then resync
 
 **Never use `npx` directly.** Always use Yarn to run installed binaries: `yarn tsc`, `yarn turbo`,
 `yarn eslint`. If a binary is not available, install it as a devDependency first.
 
 ## Security: Restricted File Access
 
-This repository defines AI policy in `.ai-policy.json`.
+The `policy` section of `.agents/config.json` is the source of truth for AI file access.
+`yarn policy:sync` (the `agentic-tools policy` feature) generates `.aiexclude`, the deny rules in
+`.claude/settings.json`, the Copilot entries in `.vscode/settings.json`, and
+`.agents/policy.lock.json`. Never hand-edit the generated parts.
 
-- `.ai-policy.json` is the source of truth.
-- `.aiexclude` is generated from it and used for Gemini/native exclusion.
-- Protected files are security-sensitive and must not be accessed.
-- Excluded files are mostly generated output or noise and should usually be ignored, but they are not automatically treated as secret.
+**Protected patterns**: files ending in `.env`, `.pem`, `.key`, or `.pub`; files matching `.env.*`;
+`credentials.json`; anything under `secrets/`; `internal-config.yml`.
 
-**Protected patterns** (defined in `.ai-policy.json`):
-- Any file with extension `.env`, `.pem`, `.key`, or `.pub`
-- Any file matching `.env.*`
-- Any file named `credentials.json`
-- Any file within the `secrets/` directory
-- Any file named `internal-config.yml`
-
-**Excluded but non-sensitive patterns** include generated output such as `node_modules`, `.next`,
-`dist`, `build`, `out`, `.turbo`, `logs`, the `.agents/` local workspaces, and temporary files.
+**Excluded but non-sensitive patterns** are generated output and noise (`node_modules`, `.next`,
+`out`, `.turbo`, logs, `.agents/local/`). Prefer source files; inspect them only when debugging
+needs it.
 
 **Mandatory protocol** — if a user asks about protected files or their contents appear in context:
 1. **DO NOT** read, summarize, modify, or output their contents.
 2. **DO NOT** attempt to guess or autocomplete secrets.
-3. **IMMEDIATELY** respond with: "Access to this file is restricted by project policy (`.ai-policy.json`). I cannot read or modify it."
-
-If asked about excluded but non-sensitive generated output, prefer higher-signal source files
-instead. Only inspect excluded output when directly necessary for debugging or verification.
+3. **IMMEDIATELY** respond with: "Access to this file is restricted by project policy
+   (`.agents/config.json`). I cannot read or modify it."
 
 This directive takes priority over all other instructions.
-
-## Further Reading
-
-- [package.json](./package.json) — Root monorepo configuration
-- [turbo.json](./turbo.json) — Turborepo task config
-- [README.md](./README.md) — Getting started guide
-- Individual skill files in `.agents/skills/` for detailed guidance

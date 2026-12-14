@@ -26,18 +26,17 @@ Use this checklist when transplanting this repo's skills and AI-policy tooling i
 
 ## AI Safety
 
-- Did you copy `.ai-policy.json` as the source of truth?
-- Did you copy `scripts/sync-ai-policy.mts` or an adapted equivalent?
-- Did you add package scripts such as `sync:ai-policy` and `sync:ai-policy:import-vscode`?
+- Did you add `agentic-tools` and a `policy` section in `.agents/config.json` as the source of truth?
+- Did you add the `policy:sync`, `policy:check`, and `policy:import-vscode` scripts?
 - AI guardrail behavior belongs in shared `ref-sp-agents-security` plus the top-level restricted-file policy summary.
-- Did you add `.agents/playground/`, `.agents/tasks/`, and `.agents/retro/` to both Git ignore rules and the AI exclusion policy?
-- Did you wire `prepare` or another bootstrap path so the generated policy files stay in sync?
-- Did you regenerate `.aiexclude`, `.claude/settings.json`, and `.vscode/settings.json` instead of treating them as hand-edited source files?
-- Did you put the real guidance in a root `AGENTS.md` and reduce `.claude/CLAUDE.md`, `GEMINI.md`, and `.github/copilot-instructions.md` to thin bridges pointing at it?
+- Did you gitignore `.agents/local/` and list it in the policy's `excludedFiles`?
+- Did you wire `postinstall` to sync skills and link `.claude/skills`?
+- Did you regenerate `.aiexclude`, `.claude/settings.json`, and `.vscode/settings.json` with `yarn policy:sync` instead of hand-editing them?
+- Did you put the real guidance in a root `AGENTS.md`, with no `CLAUDE.md`, `GEMINI.md`, or `.github/copilot-instructions.md`?
 
 ## Final Checks
 
 - Are there any stale `swiftpost` names left that do not belong in the target repo?
 - Does the policy sync command run successfully in the target repo?
-- Does a post-sync `git diff --exit-code -- .aiexclude .claude/settings.json .vscode/settings.json` pass cleanly?
+- Does `yarn policy:check` pass after the sync?
 - Is the target repo's skill system now simpler and more discoverable than a raw copy-paste would have been?

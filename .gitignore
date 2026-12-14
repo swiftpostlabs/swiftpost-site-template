@@ -39,6 +39,4 @@ yarn-error.log*
 next-env.d.ts
 
 # local agent workspaces
-/.agents/playground/
-/.agents/tasks/
-/.agents/retro/
+/.agents/local/

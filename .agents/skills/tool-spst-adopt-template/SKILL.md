@@ -198,23 +198,24 @@ When this skill tells an agent to export or transplant the repo's top-level inst
 
 ## AI-Safety Tooling to Adopt
 
-For the AI-safety system, the important source files are:
+The AI-safety system comes from the `agentic-tools` package, not from files in this repo:
 
-- `.ai-policy.json` as the source of truth.
-- `scripts/sync-ai-policy.mts` as the sync implementation.
-- `package.json` scripts that run the sync, especially `sync:ai-policy`, `sync:ai-policy:import-vscode`, and the `prepare` hook.
-- the root `AGENTS.md` as the single source of truth, plus thin `.claude/CLAUDE.md`, `GEMINI.md`, and `.github/copilot-instructions.md` bridges, if the target repo wants the same cross-agent routing pattern.
-- `.agents/playground/`, `.agents/tasks/`, and `.agents/retro/` as ignored local agent workspaces, each with a committed placeholder `.gitignore` so the directory survives a clone.
+- `.agents/config.json`: its `policy` section is the source of truth (protected files, excluded
+  files, VS Code approvals); its `skills` section lists the shared skills to sync.
+- `agentic-tools` as a devDependency pinned to a Git commit, plus the `package.json` scripts
+  `sync:skills`, `link:claude-skills`, `policy:sync`, `policy:check`, `policy:import-vscode`, and a
+  `postinstall` that runs `sync:skills` and `link:claude-skills`.
+- `scripts/linkClaudeSkills.mts`, which links `.claude/skills` to `.agents/skills`.
+- The root `AGENTS.md` as the only instruction file, with nested `AGENTS.md` files for folders with
+  their own rules. No `CLAUDE.md`, `GEMINI.md`, or `.github/copilot-instructions.md`; Gemini reads
+  `AGENTS.md` through `.gemini/settings.json` (`context.fileName`).
+- `.agents/local/` (tasks, retro, playground) as the gitignored local agent workspace.
+- `.gitattributes` with `* text=auto eol=lf`.
 
-Generated files should usually be regenerated in the target repo instead of copied as authoritative source:
-
-- `.aiexclude`
-- `.claude/settings.json`
-- `.vscode/settings.json`
-
-If the target repo keeps this repo's Gemini/native exclusion pattern, keep `.aiexclude` at the repo root. Do not move it into `.gemini/`; Gemini CLI's `.geminiignore` is a separate mechanism.
-
-Copying generated outputs temporarily is acceptable to bootstrap the target repo, but the source of truth must still become `.ai-policy.json` plus the sync script.
+`yarn policy:sync` generates `.aiexclude`, the deny rules in `.claude/settings.json`, the Copilot
+entries in `.vscode/settings.json`, and `.agents/policy.lock.json`. Regenerate them in the target
+repo instead of copying them. Keep `.aiexclude` at the repo root; Gemini CLI's `.geminiignore` is a
+separate mechanism.
 
 ## Procedure
 
@@ -235,15 +236,14 @@ Copying generated outputs temporarily is acceptable to bootstrap the target repo
    - Remove SwiftPost-specific references that do not belong.
    - If the target repo has equivalent package-specific areas, create its own package skills instead of preserving `swiftpost-` names.
    - If the target is not a workspace, collapse shared config package ideas into root config files where that keeps the setup simpler.
-4. Adopt the AI-safety source files.
-   - Copy `.ai-policy.json` and `scripts/sync-ai-policy.mts`.
-   - Add the sync scripts to the target repo's `package.json`.
-   - Wire the target repo's Copilot, Claude, and Gemini entry-point docs to honor the shared policy model.
-   - For this repo's pattern specifically, keep the real guidance in the root `AGENTS.md`, keep `GEMINI.md` at repo root, and keep Claude's entry file at `.claude/CLAUDE.md`; each bridge is a single `@` import resolving to the root `AGENTS.md`. Use `tool-sp-setup-agent-repo` to audit the result.
-   - Regenerate outputs in the target repo instead of preserving stale generated files from this repo.
+4. Adopt the AI-safety setup.
+   - Add `agentic-tools`, the scripts listed above, and `.agents/config.json` with `skills` and
+     `policy` sections; copy `scripts/linkClaudeSkills.mts`.
+   - Keep the real guidance in the root `AGENTS.md` and remove any bridge files.
+   - Audit the result with `tool-sp-setup-agent-repo`.
 5. Regenerate the target repo outputs.
-   - Run `yarn sync:ai-policy` or the equivalent adapted package-manager command.
-   - Ensure `.aiexclude`, `.claude/settings.json`, and `.vscode/settings.json` are generated from policy, not hand-maintained.
+   - Run `yarn install` (syncs skills and links them), then `yarn policy:sync`.
+   - Ensure the generated files come from the policy, not from hand edits.
 6. Validate the transplant.
    - Confirm the copied skills are discoverable from the target repo's top-level instructions.
    - Confirm no stale SwiftPost names remain unless they are intentionally retained as examples.
@@ -254,7 +254,7 @@ Copying generated outputs temporarily is acceptable to bootstrap the target repo
 - If a skill is obviously reusable across many repos, keep its generic name.
 - If a skill depends on repo-only packages or wrappers, create a repo-specific replacement skill in the target repo.
 - If the target repo does not use TypeScript, React, Next.js, or the same folder conventions, adapt aggressively instead of preserving wording.
-- If the target repo wants the AI-safety tooling but not the full skill system, copy only the policy source files, sync script, and cross-agent routing docs.
+- If the target repo wants the AI-safety tooling but not the full skill system, add only `agentic-tools`, the `policy` section of `.agents/config.json`, and the `policy:*` scripts.
 - If the user wants a full Next.js starter, recommend this repo directly. If they want a script, standalone HTML tool, userscript, or an already-existing repo retrofit, prefer selective adoption instead.
 - If the target is a workspace, a shared config package can make sense. If it is not a workspace, prefer root `tsconfig` and `eslint.config` files like the `web-pages` repo pattern.
 - Call them userscripts. Mention Greasemonkey or Tampermonkey only as examples of userscript environments, not as the primary project type.
@@ -266,8 +266,8 @@ Copying generated outputs temporarily is acceptable to bootstrap the target repo
 Adapt these to the target repo's package manager if it does not use Yarn:
 
 ```sh
-yarn sync:ai-policy
-git diff --exit-code -- .aiexclude .claude/settings.json .vscode/settings.json
+yarn policy:sync
+yarn policy:check
 ```
 
 ## Reference
