@@ -13,9 +13,9 @@ Generated. Re-run the exporter rather than editing these files by hand.
 | File | Skills | Words | KB |
 | --- | --- | --- | --- |
 | `dev.md` | 7 | 11,863 | 90 |
-| `js.md` | 8 | 9,429 | 68 |
+| `js.md` | 8 | 9,419 | 68 |
 
-**15 skills, 21,292 words** across 2 of 10 allowed knowledge files.
+**15 skills, 21,282 words** across 2 of 10 allowed knowledge files.
 
 ## Excluded, and why
 

@@ -1200,7 +1200,7 @@ In `packages/main`, app UI should go through Elysium:
 | Static theme values | `@/styles/staticTheme` |
 | MUI icons | `@mui/icons-material` |
 
-Do not import app UI primitives directly from `@mui/material`. If the Elysium layer is missing a wrapper the app genuinely needs, add or expose it in `packages/elysium` first.
+App code imports UI only through Elysium, never `@mui/material`; see `ref-spst-js-elysium` ("The App Imports UI Only Through Elysium").
 
 ## `sx` Rules
 
