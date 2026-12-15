@@ -48,4 +48,12 @@ Clarify the role of `packages/main` as the deployed Next.js app package. Use thi
 - `packages/main/AGENTS.md` lists the folders and the package's rules in detail.
 - Prefer thin route entry points and keep reusable UI logic out of the route file when possible.
 
+## Building on Windows
+
+Git Bash rewrites command-line arguments and settings that start with `/` into Windows paths. For
+example, `SITE_BASE_PATH=/my-site yarn build` arrives as `C:/Program Files/Git/my-site`, and
+`next.config.ts` rejects it. Turning the rewrite off with `MSYS_NO_PATHCONV=1` breaks Yarn's own
+launcher, so it is not a workaround. Set the variable from PowerShell instead
+(`$env:SITE_BASE_PATH='/my-site'; yarn build`), or from cmd. CI runs on Linux and is not affected.
+
 For framework-wide rules that can apply to other Next.js projects, see the shared `ref-sp-js-next` skill. For this repo's structure, see the `ref-spst-dev-site-architecture` skill.
