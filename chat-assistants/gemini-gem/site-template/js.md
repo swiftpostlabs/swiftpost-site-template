@@ -937,6 +937,15 @@ Document the SwiftPost-specific UI layer built in `@swiftpost/elysium`. Use this
 | Color tokens | `@swiftpost/elysium/colors/material` |
 | MUI Icons | `@mui/icons-material` |
 
+## The App Imports UI Only Through Elysium
+
+Code in `packages/main` never imports from `@mui/material`. Base components come from
+`@swiftpost/elysium/ui/base/<Name>`, and enhanced ones from `@swiftpost/elysium/ui/<Name>`. When a MUI
+component has no alias yet, add a one-line alias file in `packages/elysium/ui/base/` first
+(`export * from '@mui/material/<Name>'; export { default } from '@mui/material/<Name>';`), then import
+that. Icons are the exception: import them from `@mui/icons-material`. Keeping MUI behind elysium is
+what lets the library move to its own repository, or swap an implementation, without touching the sites.
+
 ## Base Components
 
 Thin re-exports of MUI components. Import from `@swiftpost/elysium/ui/base/*`.

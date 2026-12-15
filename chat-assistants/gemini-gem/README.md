@@ -60,7 +60,7 @@ vendored copy is behind the source. Run `yarn upgrade:agentic-tools` and rebuild
 ## Known unknowns
 
 - **The instruction field's length limit is undocumented.** These files are
-  11,585 characters in English and 13,017 in Italian. Neither has been rejected,
+  12,418 characters in English and 13,850 in Italian. Neither has been rejected,
   but neither has been tested. If one is refused, shorten the prose in the
   template rather than the knowledge-file routing at the bottom, which is the
   part retrieval cannot replace.
